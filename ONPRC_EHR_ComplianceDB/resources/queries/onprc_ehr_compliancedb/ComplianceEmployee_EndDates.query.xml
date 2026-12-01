@@ -2,8 +2,7 @@
     <metadata>
         <tables xmlns="http://labkey.org/data/xml">
             <table tableName="ComplianceEmployee_EndDates" tableDbType="NOT_IN_DB">
-                <tableTitle>Compliance Employee End Dates</tableTitle>
-
+                <tableTitle>Employee Training InActive Completion Dates</tableTitle>
                 <columns>
                     <column columnName="employeeid">
                         <columnTitle>Employee ID</columnTitle>
