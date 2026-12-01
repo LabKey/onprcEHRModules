@@ -12,7 +12,11 @@
             </properties>
         </column>
         <column name="requirementname"/>
-        <column name="trackingflag"/>
+        <column name="date">
+            <properties>
+                <property name="columnTitle" value="Completion Date"/>
+            </properties>
+        </column>
     </columns>
     <sorts>
         <sort column="employeeid/lastName" descending="false"/>
