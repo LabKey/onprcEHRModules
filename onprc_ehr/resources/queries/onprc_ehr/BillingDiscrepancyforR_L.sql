@@ -11,6 +11,8 @@
                                charge's date (was: today's assignment)
  Status          : Logic revised 2026-12-01; needs re-review in Test F
                    (prior version reviewed 2026-10-07)
+Load to Test f for vcalidation
+
 
  PURPOSE
    Lists procedure charges from onprc_billing.procedureFeeRates and
