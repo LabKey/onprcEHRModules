@@ -1,3 +1,7 @@
+create schema LIS;
+GO
+
+
 
 EXEC core.fn_dropifexists 'p_HarvestToPrimeExportProcess','LIS','PROCEDURE';
 GO
