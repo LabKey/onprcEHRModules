@@ -101,8 +101,9 @@ import org.labkey.onprc_ehr.security.ONPRC_EHRCMUMedicationEntryRole;
 import org.labkey.onprc_ehr.security.ONPRC_EHRCMUMedicationAdministrationRole;
 import org.labkey.onprc_ehr.security.ONPRC_EHRCMUMedicationAdministrationPermission;
 import org.labkey.onprc_ehr.security.ONPRC_EHREnvironmentalRole;
-//import org.labkey.onprc_ehr.security.ONPRC_EHRPMICEditRole;
 import org.labkey.onprc_ehr.security.ONPRC_EHRTransferRequestRole;
+//import org.labkey.onprc_ehr.security.ONPRC_EHRRoundsClinicalEntryRole;
+//import org.labkey.onprc_ehr.security.ONPRC_EHR_ResearchClinicalEntryRole;
 import org.labkey.onprc_ehr.table.ONPRC_EHRCustomizer;
 
 import java.net.URISyntaxException;
@@ -124,7 +125,7 @@ public class ONPRC_EHRModule extends ExtendedSimpleModule
     @Override
     public @Nullable Double getSchemaVersion()
     {
-        return 26.006;
+        return 27.003;
     }
 
     @Override
@@ -149,6 +150,15 @@ public class ONPRC_EHRModule extends ExtendedSimpleModule
 
         //        Added: 4-11-2025 R. Blasa
         RoleManager.registerRole(new ONPRC_EHRCMUMedicationAdministrationRole());
+
+//
+//        //Test Added 11-15-2026
+//        RoleManager.registerRole(new ONPRC_EHRRoundsClinicalEntryRole());
+//
+//        //Test Added 11-15-2026
+//        RoleManager.registerRole(new ONPRC_EHR_ResearchClinicalEntryRole());
+
+
 
         // register the permissions provider for a restricted issue list
         IssuesListDefService.get().registerRestrictedIssueProvider(new RestrictedIssueProviderImpl());
@@ -621,6 +631,10 @@ public class ONPRC_EHRModule extends ExtendedSimpleModule
 
         //Modified: 1-29-2025 R.Blasa
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(CMUTreatmentsFormType.class, this));
+
+
+        //Modified: 11-24-2026 R.Blasa
+        EHRService.get().registerFormType(new DefaultDataEntryFormFactory(BSU_Social_Group_EventFormType.class, this));
 
         //single section forms
         EHRService.get().registerSingleFormOverride(new SingleQueryFormProvider(this, "study", "treatment_order", new MedicationsQueryFormSection("study", "Treatment Orders", "Medication/Treatment Orders")));
