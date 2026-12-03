@@ -181,7 +181,8 @@ SELECT
   mc.item,
   mc.category,
   case
-    When mc.project in (Select project from Site.{substitutePath moduleProperty('ONPRC_Billing','BillingContainer')}.lists.LabFee_NoChargeProjects where enddate is null)
+    -- LabFee_NoChargeProjects.project holds project names (e.g. '0492-01'), not ids
+    When mc.project.displayName in (Select CAST(project AS VARCHAR) from Site.{substitutePath moduleProperty('ONPRC_Billing','BillingContainer')}.lists.LabFee_NoChargeProjects where enddate is null)
         then 0
         else mc.unitcost
         End as unitCost,

@@ -26,5 +26,6 @@ c.enteredSinceVetReview,
 c.QCState,
 c.objectID as sourceRecord,
 c.datefinalized as billingDate
-FROM study.clinpathRuns c left outer join Site.{substitutePath moduleProperty('ONPRC_Billing','BillingContainer')}.lists.Labfee_NoChargeProjects p on c.project = p.project
+-- Labfee_NoChargeProjects.project holds project names (e.g. '0492-01'), not ids
+FROM study.clinpathRuns c left outer join Site.{substitutePath moduleProperty('ONPRC_Billing','BillingContainer')}.lists.Labfee_NoChargeProjects p on c.project.displayName = CAST(p.project AS VARCHAR)
 where (p.dateDisabled is null and p.project is Null)
