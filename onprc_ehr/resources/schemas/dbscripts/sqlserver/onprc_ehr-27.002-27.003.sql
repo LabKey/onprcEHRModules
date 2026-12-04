@@ -2,18 +2,18 @@ create schema LIS;
 GO
 
 
-
-EXEC core.fn_dropifexists 'p_HarvestToPrimeExportProcess','LIS','PROCEDURE';
-GO
-
-/*   List of Temp tables that needs to be copied onto Labkey database from Labkey_Public
+/*   List of Temp tables that needs to be re-created onto Labkey database from Labkey_Public
 
 LIS.TempHarvestToPrime
 LIS.TasksTemp
+LIS.TasksTempMaster
 LIS.TempChemResults
 LIS.ClinPathRunsTemp
+LIS.ClinPathRunsTempMaster
 LIS.HematologyResultsTemp
+LIS.HematologyResultsTempMaster
 LIS.ChemResultsTemp
+LIS.ChemResultsTempMaster
 LIS.RequestTemp
 LIS.HarvestSampleID
 LIS.TestpanelLookup
@@ -21,8 +21,873 @@ dbo.ZZZ_HL7Data
 dbo.ZZZ_Segment_obr_a
 dbo.ZZZ_Segment_pid_a
 dbo.ZZZ_Segment_ORC_a
-
  */
+
+
+CREATE TABLE [LIS].[TempHarvestToPrime](
+    [RowID] [int] IDENTITY(100,1) NOT NULL,
+    [SessionID] [int] NOT NULL,
+    [MessageID] [varchar](100) NULL,
+    [StartDate] [smalldatetime] NULL
+    ) ON [PRIMARY]
+    GO
+
+CREATE TABLE [LIS].[TasksTemp](
+    [rowid] [int] IDENTITY(100,1) NOT NULL,
+    [SessionID] [int] NULL,
+    [taskid] [varchar](4000) NOT NULL,
+    [description] [varchar](100) NULL,
+    [title] [varchar](200) NULL,
+    [qcstate] [smallint] NULL,
+    [formtype] [varchar](200) NULL,
+    [category] [varchar](200) NOT NULL,
+    [container] [varchar](500) NOT NULL,
+    [assignedto] [int] NULL,
+    [created] [smalldatetime] NULL,
+    [createdby] [smallint] NOT NULL,
+    [modified] [datetime] NULL,
+    [modifiedby] [smallint] NOT NULL,
+    [TS] [timestamp] NOT NULL
+    ) ON [PRIMARY]
+    GO
+
+CREATE TABLE [LIS].[TasksTempMaster](
+    [rowid] [int] NOT NULL,
+    [SessionID] [int] NULL,
+    [taskid] [varchar](4000) NOT NULL,
+    [description] [varchar](100) NULL,
+    [title] [varchar](200) NULL,
+    [qcstate] [smallint] NULL,
+    [formtype] [varchar](200) NULL,
+    [category] [varchar](200) NOT NULL,
+    [container] [varchar](500) NOT NULL,
+    [assignedto] [int] NULL,
+    [created] [smalldatetime] NULL,
+    [createdby] [smallint] NOT NULL,
+    [modified] [datetime] NULL,
+    [modifiedby] [smallint] NOT NULL
+    ) ON [PRIMARY]
+    GO
+
+CREATE TABLE [LIS].[TempChemResults](
+    [rowid] [int] IDENTITY(100,1) NOT NULL,
+    [SessionID] [int] NULL,
+    [MessageID] [varchar](100) NULL,
+    [TestName] [varchar](100) NULL,
+    [TestValue] [varchar](50) NULL,
+    [TestUnits] [varchar](50) NULL,
+    [labvalueRange] [varchar](50) NULL
+    ) ON [PRIMARY]
+    GO
+
+CREATE TABLE [LIS].[ClinPathRunsTemp](
+    [rowid] [int] IDENTITY(100,1) NOT NULL,
+    [SessionID] [int] NULL,
+    [description] [nvarchar](200) NULL,
+    [type] [nvarchar](200) NULL,
+    [taskid] [nvarchar](4000) NULL,
+    [qcstate] [int] NULL,
+    [participantid] [varchar](32) NULL,
+    [date] [smalldatetime] NULL,
+    [serviceRequested] [varchar](4000) NULL,
+    [chargetype] [varchar](200) NULL,
+    [objectid] [varchar](4000) NULL,
+    [TechName] [varchar](100) NULL,
+    [TechInitials] [varchar](50) NULL,
+    [ProcessDate] [smalldatetime] NULL,
+    [project] [int] NULL,
+    [collectionMethod] [varchar](500) NULL,
+    [method] [varchar](100) NULL,
+    [tissue] [varchar](100) NULL,
+    [createdBy] [smallint] NULL,
+    [modifiedBy] [smallint] NULL,
+    [formSort] [smallint] NULL,
+    [remark] [varchar](200) NULL,
+    [performedby] [varchar](200) NULL,
+    [requestid] [varchar](4000) NULL,
+    [TS] [timestamp] NOT NULL,
+    [vet] [smallint] NULL
+    ) ON [PRIMARY]
+    GO
+
+CREATE TABLE [LIS].[ClinPathRunsTempMaster](
+    [rowid] [int] NOT NULL,
+    [SessionID] [int] NULL,
+    [description] [nvarchar](200) NULL,
+    [type] [nvarchar](200) NULL,
+    [taskid] [nvarchar](4000) NULL,
+    [qcstate] [int] NULL,
+    [participantid] [varchar](32) NULL,
+    [date] [smalldatetime] NULL,
+    [serviceRequested] [varchar](4000) NULL,
+    [chargetype] [varchar](200) NULL,
+    [objectid] [varchar](4000) NULL,
+    [TechName] [varchar](100) NULL,
+    [TechInitials] [varchar](50) NULL,
+    [ProcessDate] [smalldatetime] NULL,
+    [project] [int] NULL,
+    [collectionMethod] [varchar](500) NULL,
+    [method] [varchar](100) NULL,
+    [tissue] [varchar](100) NULL,
+    [createdBy] [smallint] NULL,
+    [modifiedBy] [smallint] NULL,
+    [formSort] [smallint] NULL,
+    [remark] [varchar](200) NULL,
+    [vet] [smallint] NULL
+    ) ON [PRIMARY]
+    GO
+
+
+CREATE TABLE [LIS].[HematologyResultsTemp](
+    [rowid] [int] IDENTITY(100,1) NOT NULL,
+    [SessionID] [int] NULL,
+    [description] [varchar](200) NULL,
+    [taskid] [nvarchar](4000) NULL,
+    [runid] [nvarchar](4000) NULL,
+    [qcstate] [int] NULL,
+    [participantid] [nvarchar](32) NULL,
+    [date] [datetime] NULL,
+    [testid] [nvarchar](4000) NULL,
+    [result] [float] NULL,
+    [units] [nvarchar](4000) NULL,
+    [performedby] [nvarchar](4000) NULL,
+    [createdBy] [smallint] NULL,
+    [modifiedBy] [smallint] NULL,
+    [Processdate] [smalldatetime] NULL,
+    [objectid] [varchar](4000) NULL,
+    [formSort] [int] NULL,
+    [qualResult] [nvarchar](50) NULL,
+    [labvalueRange] [varchar](100) NULL,
+    [TS] [timestamp] NOT NULL
+    ) ON [PRIMARY]
+    GO
+
+
+CREATE TABLE [LIS].[HematologyResultsTempMaster](
+    [rowid] [int] NOT NULL,
+    [SessionID] [int] NULL,
+    [description] [varchar](200) NULL,
+    [taskid] [nvarchar](4000) NULL,
+    [runid] [nvarchar](4000) NULL,
+    [qcstate] [int] NULL,
+    [participantid] [nvarchar](32) NULL,
+    [date] [datetime] NULL,
+    [testid] [nvarchar](4000) NULL,
+    [result] [float] NULL,
+    [units] [nvarchar](4000) NULL,
+    [performedby] [nvarchar](4000) NULL,
+    [createdBy] [smallint] NULL,
+    [modifiedBy] [smallint] NULL,
+    [Processdate] [smalldatetime] NULL,
+    [objectid] [varchar](4000) NULL,
+    [formSort] [int] NULL,
+    [qualResult] [nvarchar](50) NULL,
+    [labvalueRange] [varchar](100) NULL
+    ) ON [PRIMARY]
+    GO
+
+
+
+CREATE TABLE [LIS].[ChemResultsTemp](
+    [rowid] [int] IDENTITY(100,1) NOT NULL,
+    [SessionID] [int] NULL,
+    [description] [varchar](200) NULL,
+    [taskid] [nvarchar](4000) NULL,
+    [runid] [nvarchar](4000) NULL,
+    [qcstate] [int] NULL,
+    [participantid] [nvarchar](32) NULL,
+    [date] [datetime] NULL,
+    [testid] [nvarchar](4000) NULL,
+    [result] [float] NULL,
+    [units] [nvarchar](4000) NULL,
+    [performedby] [nvarchar](4000) NULL,
+    [createdBy] [smallint] NULL,
+    [modifiedBy] [smallint] NULL,
+    [Processdate] [smalldatetime] NULL,
+    [objectid] [varchar](4000) NULL,
+    [formSort] [int] NULL,
+    [qualResult] [nvarchar](100) NULL,
+    [labvalueRange] [varchar](50) NULL,
+    [TS] [timestamp] NOT NULL
+    ) ON [PRIMARY]
+    GO
+
+CREATE TABLE [LIS].[ChemResultsTempMaster](
+    [rowid] [int] NOT NULL,
+    [SessionID] [int] NULL,
+    [description] [varchar](200) NULL,
+    [taskid] [nvarchar](4000) NULL,
+    [runid] [nvarchar](4000) NULL,
+    [qcstate] [int] NULL,
+    [participantid] [nvarchar](32) NULL,
+    [date] [datetime] NULL,
+    [testid] [nvarchar](4000) NULL,
+    [result] [float] NULL,
+    [units] [nvarchar](4000) NULL,
+    [performedby] [nvarchar](4000) NULL,
+    [createdBy] [smallint] NULL,
+    [modifiedBy] [smallint] NULL,
+    [Processdate] [smalldatetime] NULL,
+    [objectid] [varchar](4000) NULL,
+    [formSort] [int] NULL,
+    [qualResult] [nvarchar](100) NULL,
+    [labvalueRange] [varchar](50) NULL
+    ) ON [PRIMARY]
+    GO
+
+
+CREATE TABLE [LIS].[RequestTemp](
+    [rowid] [int] IDENTITY(100,1) NOT NULL,
+    [SessionID] [int] NULL,
+    [requestid] [varchar](4000) NOT NULL,
+    [description] [varchar](100) NULL,
+    [title] [varchar](200) NULL,
+    [qcstate] [smallint] NULL,
+    [formtype] [varchar](200) NULL,
+    [container] [varchar](500) NOT NULL,
+    [created] [smalldatetime] NULL,
+    [createdby] [smallint] NOT NULL,
+    [modified] [datetime] NULL,
+    [modifiedby] [smallint] NOT NULL,
+    [priority] [varchar](100) NULL,
+    [notify1] [smallint] NOT NULL,
+    [sendemail] [smallint] NOT NULL
+    ) ON [PRIMARY]
+    GO
+
+
+CREATE TABLE [LIS].[HarvestSampleID](
+    [sampleId] [int] IDENTITY(6000000,1) NOT NULL,
+    [recordobjectID] [nvarchar](4000) NULL,
+    [requestID] [nvarchar](4000) NULL,
+    [Createddate] [smalldatetime] NULL,
+    PRIMARY KEY CLUSTERED
+(
+[sampleId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+    ) ON [PRIMARY]
+    GO
+
+
+
+CREATE TABLE [LIS].[TestpanelLookup](
+    [rowid] [int] IDENTITY(100,1) NOT NULL,
+    [Category] [varchar](400) NULL,
+    [TestPanelName] [varchar](200) NULL,
+    [TestPanelAbbrev] [varchar](100) NULL,
+    [PrimeAbbrev] [varchar](100) NULL,
+    [SortOrder] [smallint] NULL,
+    [StartDate] [smalldatetime] NULL,
+    CONSTRAINT [PK_TestpanelLookup] PRIMARY KEY CLUSTERED
+(
+[rowid] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+    ) ON [PRIMARY]
+    GO
+
+
+CREATE TABLE [dbo].[ZZZ_HL7Data](
+    [MessageID] [varchar](50) NOT NULL,
+    [VendorName] [varchar](50) NOT NULL,
+    [VendorVersion] [varchar](25) NOT NULL,
+    [MsgControl] [varchar](50) NOT NULL,
+    [PartnerAPP] [varchar](128) NOT NULL,
+    [DateLoaded] [datetime] NULL,
+    [LastLoaded] [datetime] NULL,
+    [LoadCount] [int] NULL,
+    [MsgType] [varchar](20) NOT NULL,
+    [MsgEvent] [varchar](20) NULL,
+    [Outbound] [int] NOT NULL,
+    [Inbound] [int] NOT NULL,
+    [Processed] [int] NOT NULL,
+    [Warnings] [int] NULL,
+    [Loaded] [int] NOT NULL,
+    [SchemaLoaded] [int] NOT NULL,
+    [StatusMessage] [varchar](1024) NULL,
+    [ArchiveID] [varchar](50) NULL,
+    [HL7Format] [int] NULL,
+    [SegmentCount] [int] NULL,
+    [MessageSize] [int] NULL,
+    [HL7Message] [varchar](max) NULL,
+    PRIMARY KEY CLUSTERED
+(
+[MessageID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+    ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+    GO
+
+ALTER TABLE [dbo].[ZZZ_HL7Data] ADD  DEFAULT (getdate()) FOR [DateLoaded]
+    GO
+
+ALTER TABLE [dbo].[ZZZ_HL7Data] ADD  DEFAULT (getdate()) FOR [LastLoaded]
+    GO
+
+ALTER TABLE [dbo].[ZZZ_HL7Data] ADD  DEFAULT ((1)) FOR [LoadCount]
+    GO
+
+ALTER TABLE [dbo].[ZZZ_HL7Data] ADD  DEFAULT ((0)) FOR [Outbound]
+    GO
+
+ALTER TABLE [dbo].[ZZZ_HL7Data] ADD  DEFAULT ((0)) FOR [Inbound]
+    GO
+
+ALTER TABLE [dbo].[ZZZ_HL7Data] ADD  DEFAULT ((0)) FOR [Processed]
+    GO
+
+ALTER TABLE [dbo].[ZZZ_HL7Data] ADD  DEFAULT ((0)) FOR [Warnings]
+    GO
+
+ALTER TABLE [dbo].[ZZZ_HL7Data] ADD  DEFAULT ((0)) FOR [Loaded]
+    GO
+
+ALTER TABLE [dbo].[ZZZ_HL7Data] ADD  DEFAULT ((0)) FOR [SchemaLoaded]
+    GO
+
+ALTER TABLE [dbo].[ZZZ_HL7Data] ADD  DEFAULT ((0)) FOR [HL7Format]
+    GO
+
+ALTER TABLE [dbo].[ZZZ_HL7Data] ADD  DEFAULT ((1)) FOR [SegmentCount]
+    GO
+
+ALTER TABLE [dbo].[ZZZ_HL7Data] ADD  DEFAULT ((0)) FOR [MessageSize]
+    GO
+
+CREATE TABLE [dbo].[ZZZ_Segment_OBR_A](
+    [MessageID] [varchar](50) NOT NULL,
+    [IDX] [int] NOT NULL,
+    [OBR_F1_C0] [varchar](max) NULL,
+    [OBR_F1_C1] [varchar](20) NULL,
+    [OBR_F2_C0] [varchar](max) NULL,
+    [OBR_F2_C1] [varchar](22) NULL,
+    [OBR_F2_C2] [varchar](22) NULL,
+    [OBR_F2_C3] [varchar](22) NULL,
+    [OBR_F2_C4] [varchar](22) NULL,
+    [OBR_F3_C0] [varchar](max) NULL,
+    [OBR_F3_C1] [varchar](22) NULL,
+    [OBR_F3_C2] [varchar](22) NULL,
+    [OBR_F3_C3] [varchar](22) NULL,
+    [OBR_F3_C4] [varchar](22) NULL,
+    [OBR_F4_C0] [varchar](max) NULL,
+    [OBR_F4_C1] [varchar](50) NULL,
+    [OBR_F4_C2] [varchar](50) NULL,
+    [OBR_F4_C3] [varchar](50) NULL,
+    [OBR_F4_C4] [varchar](50) NULL,
+    [OBR_F4_C5] [varchar](50) NULL,
+    [OBR_F4_C6] [varchar](50) NULL,
+    [OBR_F5_C0] [varchar](max) NULL,
+    [OBR_F5_C1] [varchar](20) NULL,
+    [OBR_F6_C0] [varchar](max) NULL,
+    [OBR_F6_C1] [varchar](26) NULL,
+    [OBR_F6_C2] [varchar](26) NULL,
+    [OBR_F7_C0] [varchar](max) NULL,
+    [OBR_F7_C1] [varchar](26) NULL,
+    [OBR_F7_C2] [varchar](26) NULL,
+    [OBR_F8_C0] [varchar](max) NULL,
+    [OBR_F8_C1] [varchar](26) NULL,
+    [OBR_F8_C2] [varchar](26) NULL,
+    [OBR_F9_C0] [varchar](max) NULL,
+    [OBR_F9_C1] [varchar](20) NULL,
+    [OBR_F9_C2] [varchar](20) NULL,
+    [OBR_F10_C0] [varchar](max) NULL,
+    [OBR_F10_C1] [varchar](50) NULL,
+    [OBR_F10_C2] [varchar](50) NULL,
+    [OBR_F10_C3] [varchar](50) NULL,
+    [OBR_F10_C4] [varchar](50) NULL,
+    [OBR_F10_C5] [varchar](50) NULL,
+    [OBR_F10_C6] [varchar](50) NULL,
+    [OBR_F10_C7] [varchar](50) NULL,
+    [OBR_F11_C0] [varchar](max) NULL,
+    [OBR_F11_C1] [varchar](20) NULL,
+    [OBR_F12_C0] [varchar](max) NULL,
+    [OBR_F12_C1] [varchar](50) NULL,
+    [OBR_F12_C2] [varchar](50) NULL,
+    [OBR_F12_C3] [varchar](50) NULL,
+    [OBR_F12_C4] [varchar](50) NULL,
+    [OBR_F12_C5] [varchar](50) NULL,
+    [OBR_F12_C6] [varchar](50) NULL,
+    [OBR_F13_C0] [varchar](max) NULL,
+    [OBR_F13_C1] [varchar](300) NULL,
+    [OBR_F14_C0] [varchar](max) NULL,
+    [OBR_F14_C1] [varchar](26) NULL,
+    [OBR_F14_C2] [varchar](26) NULL,
+    [OBR_F15_C0] [varchar](max) NULL,
+    [OBR_F15_C1] [varchar](50) NULL,
+    [OBR_F15_C2] [varchar](50) NULL,
+    [OBR_F15_C3] [varchar](50) NULL,
+    [OBR_F15_C4] [varchar](50) NULL,
+    [OBR_F16_C0] [varchar](max) NULL,
+    [OBR_F16_C1] [varchar](50) NULL,
+    [OBR_F16_C2] [varchar](50) NULL,
+    [OBR_F16_C3] [varchar](50) NULL,
+    [OBR_F16_C4] [varchar](50) NULL,
+    [OBR_F16_C5] [varchar](50) NULL,
+    [OBR_F16_C6] [varchar](50) NULL,
+    [OBR_F16_C7] [varchar](50) NULL,
+    [OBR_F17_C0] [varchar](max) NULL,
+    [OBR_F17_C1] [varchar](30) NULL,
+    [OBR_F17_C2] [varchar](30) NULL,
+    [OBR_F17_C3] [varchar](30) NULL,
+    [OBR_F17_C4] [varchar](30) NULL,
+    [OBR_F17_C5] [varchar](30) NULL,
+    [OBR_F17_C6] [varchar](30) NULL,
+    [OBR_F17_C7] [varchar](30) NULL,
+    [OBR_F17_C8] [varchar](30) NULL,
+    [OBR_F18_C0] [varchar](max) NULL,
+    [OBR_F18_C1] [varchar](60) NULL,
+    [OBR_F19_C0] [varchar](max) NULL,
+    [OBR_F19_C1] [varchar](60) NULL,
+    [OBR_F20_C0] [varchar](max) NULL,
+    [OBR_F20_C1] [varchar](60) NULL,
+    [OBR_F21_C0] [varchar](max) NULL,
+    [OBR_F21_C1] [varchar](60) NULL,
+    [OBR_F22_C0] [varchar](max) NULL,
+    [OBR_F22_C1] [varchar](26) NULL,
+    [OBR_F22_C2] [varchar](26) NULL,
+    [OBR_F23_C0] [varchar](max) NULL,
+    [OBR_F23_C1] [varchar](50) NULL,
+    [OBR_F23_C2] [varchar](50) NULL,
+    [OBR_F23_C3] [varchar](50) NULL,
+    [OBR_F23_C4] [varchar](50) NULL,
+    [OBR_F24_C0] [varchar](max) NULL,
+    [OBR_F24_C1] [varchar](20) NULL,
+    [OBR_F25_C0] [varchar](max) NULL,
+    [OBR_F25_C1] [varchar](20) NULL,
+    [OBR_F26_C0] [varchar](max) NULL,
+    [OBR_F26_C1] [varchar](50) NULL,
+    [OBR_F26_C2] [varchar](50) NULL,
+    [OBR_F26_C3] [varchar](50) NULL,
+    [OBR_F26_C4] [varchar](50) NULL,
+    [OBR_F27_C0] [varchar](max) NULL,
+    [OBR_F27_C1] [varchar](40) NULL,
+    [OBR_F27_C2] [varchar](40) NULL,
+    [OBR_F27_C3] [varchar](40) NULL,
+    [OBR_F27_C4] [varchar](30) NULL,
+    [OBR_F27_C5] [varchar](30) NULL,
+    [OBR_F27_C6] [varchar](30) NULL,
+    [OBR_F27_C7] [varchar](30) NULL,
+    [OBR_F27_C8] [varchar](max) NULL,
+    [OBR_F27_C9] [varchar](30) NULL,
+    [OBR_F28_C0] [varchar](max) NULL,
+    [OBR_F28_C1] [varchar](50) NULL,
+    [OBR_F28_C2] [varchar](50) NULL,
+    [OBR_F28_C3] [varchar](50) NULL,
+    [OBR_F28_C4] [varchar](50) NULL,
+    [OBR_F28_C5] [varchar](50) NULL,
+    [OBR_F28_C6] [varchar](50) NULL,
+    [OBR_F28_C7] [varchar](50) NULL,
+    [OBR_F29_C0] [varchar](max) NULL,
+    [OBR_F29_C1] [varchar](50) NULL,
+    [OBR_F29_C2] [varchar](50) NULL,
+    [OBR_F29_C3] [varchar](50) NULL,
+    [OBR_F29_C4] [varchar](50) NULL,
+    [OBR_F30_C0] [varchar](max) NULL,
+    [OBR_F30_C1] [varchar](20) NULL,
+    [OBR_F31_C0] [varchar](max) NULL,
+    [OBR_F31_C1] [varchar](50) NULL,
+    [OBR_F31_C2] [varchar](50) NULL,
+    [OBR_F31_C3] [varchar](50) NULL,
+    [OBR_F31_C4] [varchar](50) NULL,
+    [OBR_F31_C5] [varchar](50) NULL,
+    [OBR_F31_C6] [varchar](50) NULL,
+    [OBR_F32_C0] [varchar](max) NULL,
+    [OBR_F32_C1] [varchar](50) NULL,
+    [OBR_F32_C2] [varchar](50) NULL,
+    [OBR_F32_C3] [varchar](50) NULL,
+    [OBR_F32_C4] [varchar](50) NULL,
+    [OBR_F33_C0] [varchar](max) NULL,
+    [OBR_F33_C1] [varchar](50) NULL,
+    [OBR_F33_C2] [varchar](50) NULL,
+    [OBR_F33_C3] [varchar](50) NULL,
+    [OBR_F33_C4] [varchar](50) NULL,
+    [OBR_F34_C0] [varchar](max) NULL,
+    [OBR_F34_C1] [varchar](50) NULL,
+    [OBR_F34_C2] [varchar](50) NULL,
+    [OBR_F34_C3] [varchar](50) NULL,
+    [OBR_F34_C4] [varchar](50) NULL,
+    [OBR_F35_C0] [varchar](max) NULL,
+    [OBR_F35_C1] [varchar](50) NULL,
+    [OBR_F35_C2] [varchar](50) NULL,
+    [OBR_F35_C3] [varchar](50) NULL,
+    [OBR_F35_C4] [varchar](50) NULL,
+    [OBR_F36_C0] [varchar](max) NULL,
+    [OBR_F36_C1] [varchar](26) NULL,
+    [OBR_F36_C2] [varchar](26) NULL,
+    [OBR_F37_C0] [varchar](max) NULL,
+    [OBR_F37_C1] [varchar](20) NULL,
+    [OBR_F38_C0] [varchar](max) NULL,
+    [OBR_F38_C1] [varchar](50) NULL,
+    [OBR_F38_C2] [varchar](50) NULL,
+    [OBR_F38_C3] [varchar](50) NULL,
+    [OBR_F38_C4] [varchar](50) NULL,
+    [OBR_F38_C5] [varchar](50) NULL,
+    [OBR_F38_C6] [varchar](50) NULL,
+    [OBR_F39_C0] [varchar](max) NULL,
+    [OBR_F39_C1] [varchar](50) NULL,
+    [OBR_F39_C2] [varchar](50) NULL,
+    [OBR_F39_C3] [varchar](50) NULL,
+    [OBR_F39_C4] [varchar](50) NULL,
+    [OBR_F39_C5] [varchar](50) NULL,
+    [OBR_F39_C6] [varchar](50) NULL,
+    [OBR_F40_C0] [varchar](max) NULL,
+    [OBR_F40_C1] [varchar](50) NULL,
+    [OBR_F40_C2] [varchar](50) NULL,
+    [OBR_F40_C3] [varchar](50) NULL,
+    [OBR_F40_C4] [varchar](50) NULL,
+    [OBR_F40_C5] [varchar](50) NULL,
+    [OBR_F40_C6] [varchar](50) NULL
+    ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+    GO
+
+
+
+
+CREATE TABLE [dbo].[ZZZ_Segment_PID_A](
+    [MessageID] [varchar](50) NOT NULL,
+    [IDX] [int] NOT NULL,
+    [PID_F1_C0] [varchar](max) NULL,
+    [PID_F1_C1] [varchar](20) NULL,
+    [PID_F2_C0] [varchar](max) NULL,
+    [PID_F2_C1] [varchar](20) NULL,
+    [PID_F2_C2] [varchar](20) NULL,
+    [PID_F2_C3] [varchar](20) NULL,
+    [PID_F2_C4] [varchar](20) NULL,
+    [PID_F2_C5] [varchar](20) NULL,
+    [PID_F2_C6] [varchar](20) NULL,
+    [PID_F3_C0] [varchar](max) NULL,
+    [PID_F3_C1] [varchar](20) NULL,
+    [PID_F3_C2] [varchar](20) NULL,
+    [PID_F3_C3] [varchar](20) NULL,
+    [PID_F3_C4] [varchar](20) NULL,
+    [PID_F3_C5] [varchar](20) NULL,
+    [PID_F3_C6] [varchar](20) NULL,
+    [PID_F4_C0] [varchar](max) NULL,
+    [PID_F4_C1] [varchar](20) NULL,
+    [PID_F4_C2] [varchar](20) NULL,
+    [PID_F4_C3] [varchar](20) NULL,
+    [PID_F4_C4] [varchar](20) NULL,
+    [PID_F4_C5] [varchar](20) NULL,
+    [PID_F4_C6] [varchar](20) NULL,
+    [PID_F5_C0] [varchar](max) NULL,
+    [PID_F5_C1] [varchar](50) NULL,
+    [PID_F5_C2] [varchar](50) NULL,
+    [PID_F5_C3] [varchar](50) NULL,
+    [PID_F5_C4] [varchar](50) NULL,
+    [PID_F5_C5] [varchar](50) NULL,
+    [PID_F5_C6] [varchar](50) NULL,
+    [PID_F5_C7] [varchar](30) NULL,
+    [PID_F6_C0] [varchar](max) NULL,
+    [PID_F6_C1] [varchar](50) NULL,
+    [PID_F6_C2] [varchar](50) NULL,
+    [PID_F6_C3] [varchar](50) NULL,
+    [PID_F6_C4] [varchar](50) NULL,
+    [PID_F6_C5] [varchar](50) NULL,
+    [PID_F6_C6] [varchar](50) NULL,
+    [PID_F6_C7] [varchar](30) NULL,
+    [PID_F7_C0] [varchar](max) NULL,
+    [PID_F7_C1] [varchar](26) NULL,
+    [PID_F7_C2] [varchar](26) NULL,
+    [PID_F8_C0] [varchar](max) NULL,
+    [PID_F8_C1] [varchar](20) NULL,
+    [PID_F9_C0] [varchar](max) NULL,
+    [PID_F9_C1] [varchar](50) NULL,
+    [PID_F9_C2] [varchar](50) NULL,
+    [PID_F9_C3] [varchar](50) NULL,
+    [PID_F9_C4] [varchar](50) NULL,
+    [PID_F9_C5] [varchar](50) NULL,
+    [PID_F9_C6] [varchar](50) NULL,
+    [PID_F9_C7] [varchar](30) NULL,
+    [PID_F10_C0] [varchar](max) NULL,
+    [PID_F10_C1] [varchar](50) NULL,
+    [PID_F10_C2] [varchar](50) NULL,
+    [PID_F10_C3] [varchar](50) NULL,
+    [PID_F10_C4] [varchar](50) NULL,
+    [PID_F10_C5] [varchar](50) NULL,
+    [PID_F10_C6] [varchar](50) NULL,
+    [PID_F11_C0] [varchar](max) NULL,
+    [PID_F11_C1] [varchar](50) NULL,
+    [PID_F11_C2] [varchar](50) NULL,
+    [PID_F11_C3] [varchar](50) NULL,
+    [PID_F11_C4] [varchar](50) NULL,
+    [PID_F11_C5] [varchar](50) NULL,
+    [PID_F11_C6] [varchar](30) NULL,
+    [PID_F11_C7] [varchar](30) NULL,
+    [PID_F11_C8] [varchar](30) NULL,
+    [PID_F11_C9] [varchar](30) NULL,
+    [PID_F12_C0] [varchar](max) NULL,
+    [PID_F12_C1] [varchar](20) NULL,
+    [PID_F13_C0] [varchar](max) NULL,
+    [PID_F13_C1] [varchar](30) NULL,
+    [PID_F13_C2] [varchar](30) NULL,
+    [PID_F13_C3] [varchar](30) NULL,
+    [PID_F13_C4] [varchar](30) NULL,
+    [PID_F13_C5] [varchar](30) NULL,
+    [PID_F13_C6] [varchar](30) NULL,
+    [PID_F13_C7] [varchar](30) NULL,
+    [PID_F13_C8] [varchar](30) NULL,
+    [PID_F14_C0] [varchar](max) NULL,
+    [PID_F14_C1] [varchar](30) NULL,
+    [PID_F14_C2] [varchar](30) NULL,
+    [PID_F14_C3] [varchar](30) NULL,
+    [PID_F14_C4] [varchar](30) NULL,
+    [PID_F14_C5] [varchar](30) NULL,
+    [PID_F14_C6] [varchar](30) NULL,
+    [PID_F14_C7] [varchar](30) NULL,
+    [PID_F14_C8] [varchar](30) NULL,
+    [PID_F15_C0] [varchar](max) NULL,
+    [PID_F15_C1] [varchar](50) NULL,
+    [PID_F15_C2] [varchar](50) NULL,
+    [PID_F15_C3] [varchar](50) NULL,
+    [PID_F15_C4] [varchar](50) NULL,
+    [PID_F15_C5] [varchar](50) NULL,
+    [PID_F15_C6] [varchar](50) NULL,
+    [PID_F16_C0] [varchar](max) NULL,
+    [PID_F16_C1] [varchar](50) NULL,
+    [PID_F16_C2] [varchar](50) NULL,
+    [PID_F16_C3] [varchar](50) NULL,
+    [PID_F16_C4] [varchar](50) NULL,
+    [PID_F16_C5] [varchar](50) NULL,
+    [PID_F16_C6] [varchar](50) NULL,
+    [PID_F17_C0] [varchar](max) NULL,
+    [PID_F17_C1] [varchar](50) NULL,
+    [PID_F17_C2] [varchar](50) NULL,
+    [PID_F17_C3] [varchar](50) NULL,
+    [PID_F17_C4] [varchar](50) NULL,
+    [PID_F17_C5] [varchar](50) NULL,
+    [PID_F17_C6] [varchar](50) NULL,
+    [PID_F18_C0] [varchar](max) NULL,
+    [PID_F18_C1] [varchar](20) NULL,
+    [PID_F18_C2] [varchar](20) NULL,
+    [PID_F18_C3] [varchar](20) NULL,
+    [PID_F18_C4] [varchar](20) NULL,
+    [PID_F18_C5] [varchar](20) NULL,
+    [PID_F18_C6] [varchar](20) NULL,
+    [PID_F19_C0] [varchar](max) NULL,
+    [PID_F19_C1] [varchar](20) NULL,
+    [PID_F20_C0] [varchar](max) NULL,
+    [PID_F20_C1] [varchar](25) NULL,
+    [PID_F20_C2] [varchar](25) NULL,
+    [PID_F20_C3] [varchar](25) NULL,
+    [PID_F21_C0] [varchar](max) NULL,
+    [PID_F21_C1] [varchar](20) NULL,
+    [PID_F21_C2] [varchar](20) NULL,
+    [PID_F21_C3] [varchar](20) NULL,
+    [PID_F21_C4] [varchar](20) NULL,
+    [PID_F21_C5] [varchar](20) NULL,
+    [PID_F21_C6] [varchar](20) NULL,
+    [PID_F22_C0] [varchar](max) NULL,
+    [PID_F22_C1] [varchar](50) NULL,
+    [PID_F22_C2] [varchar](50) NULL,
+    [PID_F22_C3] [varchar](50) NULL,
+    [PID_F22_C4] [varchar](50) NULL,
+    [PID_F22_C5] [varchar](50) NULL,
+    [PID_F22_C6] [varchar](50) NULL,
+    [PID_F23_C0] [varchar](max) NULL,
+    [PID_F23_C1] [varchar](60) NULL,
+    [PID_F24_C0] [varchar](max) NULL,
+    [PID_F24_C1] [varchar](20) NULL,
+    [PID_F25_C0] [varchar](max) NULL,
+    [PID_F25_C1] [varchar](20) NULL,
+    [PID_F26_C0] [varchar](max) NULL,
+    [PID_F26_C1] [varchar](50) NULL,
+    [PID_F26_C2] [varchar](50) NULL,
+    [PID_F26_C3] [varchar](50) NULL,
+    [PID_F26_C4] [varchar](50) NULL,
+    [PID_F26_C5] [varchar](50) NULL,
+    [PID_F26_C6] [varchar](50) NULL,
+    [PID_F27_C0] [varchar](max) NULL,
+    [PID_F27_C1] [varchar](50) NULL,
+    [PID_F27_C2] [varchar](50) NULL,
+    [PID_F27_C3] [varchar](50) NULL,
+    [PID_F27_C4] [varchar](50) NULL,
+    [PID_F27_C5] [varchar](50) NULL,
+    [PID_F27_C6] [varchar](50) NULL,
+    [PID_F28_C0] [varchar](max) NULL,
+    [PID_F28_C1] [varchar](50) NULL,
+    [PID_F28_C2] [varchar](50) NULL,
+    [PID_F28_C3] [varchar](50) NULL,
+    [PID_F28_C4] [varchar](50) NULL,
+    [PID_F28_C5] [varchar](50) NULL,
+    [PID_F28_C6] [varchar](50) NULL,
+    [PID_F29_C0] [varchar](max) NULL,
+    [PID_F29_C1] [varchar](26) NULL,
+    [PID_F29_C2] [varchar](26) NULL,
+    [PID_F30_C0] [varchar](max) NULL,
+    [PID_F30_C1] [varchar](20) NULL
+    ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+    GO
+
+
+CREATE TABLE [dbo].[ZZZ_Segment_ORC_A](
+    [MessageID] [varchar](50) NOT NULL,
+    [IDX] [int] NOT NULL,
+    [ORC_F1_C0] [varchar](max) NULL,
+    [ORC_F1_C1] [varchar](20) NULL,
+    [ORC_F2_C0] [varchar](max) NULL,
+    [ORC_F2_C1] [varchar](22) NULL,
+    [ORC_F2_C2] [varchar](22) NULL,
+    [ORC_F2_C3] [varchar](22) NULL,
+    [ORC_F2_C4] [varchar](22) NULL,
+    [ORC_F3_C0] [varchar](max) NULL,
+    [ORC_F3_C1] [varchar](22) NULL,
+    [ORC_F3_C2] [varchar](22) NULL,
+    [ORC_F3_C3] [varchar](22) NULL,
+    [ORC_F3_C4] [varchar](22) NULL,
+    [ORC_F4_C0] [varchar](max) NULL,
+    [ORC_F4_C1] [varchar](22) NULL,
+    [ORC_F4_C2] [varchar](22) NULL,
+    [ORC_F4_C3] [varchar](22) NULL,
+    [ORC_F4_C4] [varchar](22) NULL,
+    [ORC_F5_C0] [varchar](max) NULL,
+    [ORC_F5_C1] [varchar](20) NULL,
+    [ORC_F6_C0] [varchar](max) NULL,
+    [ORC_F6_C1] [varchar](20) NULL,
+    [ORC_F7_C0] [varchar](max) NULL,
+    [ORC_F7_C1] [varchar](40) NULL,
+    [ORC_F7_C2] [varchar](40) NULL,
+    [ORC_F7_C3] [varchar](40) NULL,
+    [ORC_F7_C4] [varchar](30) NULL,
+    [ORC_F7_C5] [varchar](30) NULL,
+    [ORC_F7_C6] [varchar](30) NULL,
+    [ORC_F7_C7] [varchar](30) NULL,
+    [ORC_F7_C8] [varchar](max) NULL,
+    [ORC_F7_C9] [varchar](30) NULL,
+    [ORC_F8_C0] [varchar](max) NULL,
+    [ORC_F8_C1] [varchar](50) NULL,
+    [ORC_F8_C2] [varchar](50) NULL,
+    [ORC_F8_C3] [varchar](50) NULL,
+    [ORC_F8_C4] [varchar](50) NULL,
+    [ORC_F9_C0] [varchar](max) NULL,
+    [ORC_F9_C1] [varchar](26) NULL,
+    [ORC_F9_C2] [varchar](26) NULL,
+    [ORC_F10_C0] [varchar](max) NULL,
+    [ORC_F10_C1] [varchar](50) NULL,
+    [ORC_F10_C2] [varchar](50) NULL,
+    [ORC_F10_C3] [varchar](50) NULL,
+    [ORC_F10_C4] [varchar](50) NULL,
+    [ORC_F10_C5] [varchar](50) NULL,
+    [ORC_F10_C6] [varchar](50) NULL,
+    [ORC_F10_C7] [varchar](50) NULL,
+    [ORC_F11_C0] [varchar](max) NULL,
+    [ORC_F11_C1] [varchar](50) NULL,
+    [ORC_F11_C2] [varchar](50) NULL,
+    [ORC_F11_C3] [varchar](50) NULL,
+    [ORC_F11_C4] [varchar](50) NULL,
+    [ORC_F11_C5] [varchar](50) NULL,
+    [ORC_F11_C6] [varchar](50) NULL,
+    [ORC_F11_C7] [varchar](50) NULL,
+    [ORC_F12_C0] [varchar](max) NULL,
+    [ORC_F12_C1] [varchar](50) NULL,
+    [ORC_F12_C2] [varchar](50) NULL,
+    [ORC_F12_C3] [varchar](50) NULL,
+    [ORC_F12_C4] [varchar](50) NULL,
+    [ORC_F12_C5] [varchar](50) NULL,
+    [ORC_F12_C6] [varchar](50) NULL,
+    [ORC_F12_C7] [varchar](50) NULL,
+    [ORC_F13_C0] [varchar](max) NULL,
+    [ORC_F13_C1] [varchar](30) NULL,
+    [ORC_F13_C2] [varchar](30) NULL,
+    [ORC_F13_C3] [varchar](30) NULL,
+    [ORC_F13_C4] [varchar](30) NULL,
+    [ORC_F13_C5] [varchar](30) NULL,
+    [ORC_F13_C6] [varchar](30) NULL,
+    [ORC_F13_C7] [varchar](30) NULL,
+    [ORC_F13_C8] [varchar](30) NULL,
+    [ORC_F13_C9] [varchar](30) NULL,
+    [ORC_F14_C0] [varchar](max) NULL,
+    [ORC_F14_C1] [varchar](30) NULL,
+    [ORC_F14_C2] [varchar](30) NULL,
+    [ORC_F14_C3] [varchar](30) NULL,
+    [ORC_F14_C4] [varchar](30) NULL,
+    [ORC_F14_C5] [varchar](30) NULL,
+    [ORC_F14_C6] [varchar](30) NULL,
+    [ORC_F14_C7] [varchar](30) NULL,
+    [ORC_F14_C8] [varchar](30) NULL,
+    [ORC_F15_C0] [varchar](max) NULL,
+    [ORC_F15_C1] [varchar](26) NULL,
+    [ORC_F15_C2] [varchar](26) NULL,
+    [ORC_F16_C0] [varchar](max) NULL,
+    [ORC_F16_C1] [varchar](50) NULL,
+    [ORC_F16_C2] [varchar](50) NULL,
+    [ORC_F16_C3] [varchar](50) NULL,
+    [ORC_F16_C4] [varchar](50) NULL,
+    [ORC_F16_C5] [varchar](50) NULL,
+    [ORC_F16_C6] [varchar](50) NULL,
+    [ORC_F17_C0] [varchar](max) NULL,
+    [ORC_F17_C1] [varchar](50) NULL,
+    [ORC_F17_C2] [varchar](50) NULL,
+    [ORC_F17_C3] [varchar](50) NULL,
+    [ORC_F17_C4] [varchar](50) NULL,
+    [ORC_F17_C5] [varchar](50) NULL,
+    [ORC_F17_C6] [varchar](50) NULL,
+    [ORC_F18_C0] [varchar](max) NULL,
+    [ORC_F18_C1] [varchar](50) NULL,
+    [ORC_F18_C2] [varchar](50) NULL,
+    [ORC_F18_C3] [varchar](50) NULL,
+    [ORC_F18_C4] [varchar](50) NULL,
+    [ORC_F18_C5] [varchar](50) NULL,
+    [ORC_F18_C6] [varchar](50) NULL,
+    [ORC_F19_C0] [varchar](max) NULL,
+    [ORC_F19_C1] [varchar](50) NULL,
+    [ORC_F19_C2] [varchar](50) NULL,
+    [ORC_F19_C3] [varchar](50) NULL,
+    [ORC_F19_C4] [varchar](50) NULL,
+    [ORC_F19_C5] [varchar](50) NULL,
+    [ORC_F19_C6] [varchar](50) NULL,
+    [ORC_F19_C7] [varchar](50) NULL,
+    [ORC_F20_C0] [varchar](max) NULL,
+    [ORC_F20_C1] [varchar](50) NULL,
+    [ORC_F20_C2] [varchar](50) NULL,
+    [ORC_F20_C3] [varchar](50) NULL,
+    [ORC_F20_C4] [varchar](50) NULL,
+    [ORC_F20_C5] [varchar](50) NULL,
+    [ORC_F20_C6] [varchar](50) NULL,
+    [ORC_F21_C0] [varchar](max) NULL,
+    [ORC_F21_C1] [varchar](50) NULL,
+    [ORC_F21_C2] [varchar](30) NULL,
+    [ORC_F21_C3] [varchar](30) NULL,
+    [ORC_F21_C4] [varchar](30) NULL,
+    [ORC_F21_C5] [varchar](30) NULL,
+    [ORC_F21_C6] [varchar](30) NULL,
+    [ORC_F21_C7] [varchar](30) NULL,
+    [ORC_F21_C8] [varchar](30) NULL,
+    [ORC_F22_C0] [varchar](max) NULL,
+    [ORC_F22_C1] [varchar](50) NULL,
+    [ORC_F22_C2] [varchar](50) NULL,
+    [ORC_F22_C3] [varchar](50) NULL,
+    [ORC_F22_C4] [varchar](50) NULL,
+    [ORC_F22_C5] [varchar](50) NULL,
+    [ORC_F22_C6] [varchar](30) NULL,
+    [ORC_F22_C7] [varchar](30) NULL,
+    [ORC_F22_C8] [varchar](30) NULL,
+    [ORC_F22_C9] [varchar](30) NULL,
+    [ORC_F23_C0] [varchar](max) NULL,
+    [ORC_F23_C1] [varchar](30) NULL,
+    [ORC_F23_C2] [varchar](30) NULL,
+    [ORC_F23_C3] [varchar](30) NULL,
+    [ORC_F23_C4] [varchar](30) NULL,
+    [ORC_F23_C5] [varchar](30) NULL,
+    [ORC_F23_C6] [varchar](30) NULL,
+    [ORC_F23_C7] [varchar](30) NULL,
+    [ORC_F23_C8] [varchar](30) NULL,
+    [ORC_F24_C0] [varchar](max) NULL,
+    [ORC_F24_C1] [varchar](50) NULL,
+    [ORC_F24_C2] [varchar](50) NULL,
+    [ORC_F24_C3] [varchar](50) NULL,
+    [ORC_F24_C4] [varchar](50) NULL,
+    [ORC_F24_C5] [varchar](50) NULL,
+    [ORC_F24_C6] [varchar](30) NULL,
+    [ORC_F24_C7] [varchar](30) NULL,
+    [ORC_F24_C8] [varchar](30) NULL,
+    [ORC_F24_C9] [varchar](30) NULL
+    ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+    GO
+
+
+
+
+
+    EXEC core.fn_dropifexists 'p_HarvestToPrimeExportProcess','LIS','PROCEDURE';
+GO
 
 
 /*
