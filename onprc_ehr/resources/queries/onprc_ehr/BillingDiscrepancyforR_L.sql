@@ -1,11 +1,29 @@
-/* 2026-12-4 Modification to use Existing Field in ProcedureFeeRates to validate billed to correct project
+/*
+ Query Name : BillingDiscrepancyforR_L
+ Schema     : onprc_ehr
+ Ticket     : EHR Issue 11870
+ Author     : jonesga
+ Modified   : 2026-12-04  Uses procedureFeeRates.assignmentAtTime in place
+                          of per-charge study.assignment subqueries
+
+ Flags procedure charges whose billed project was not an active
+ assignment for the animal on the charge date.
+
+ Notes:
+ - assignmentAtTime is a newline-separated list of project display names
+   active on the charge date (release day counts as assigned). Matching
+   is by display name, not project key.
+ - Line breaks wrap both sides of the LOCATE so only whole entries match
+   (0492 will not match 04921).
+ - Charges with no billed project are kept; project 0492 is excluded.
 */
-ITH ChargeAssignments AS (
+
+WITH ChargeAssignments AS (
     SELECT
         pfr.id,
         pfr.date,
         pfr.project.displayName         AS ProjectBilledTo,
-        pfr.assignmentAtTime,           -- newline-separated, NULL if none
+        pfr.assignmentAtTime,
         pfr.chargeType,
         pfr.procedureId,
         pfr.chargeId,
@@ -13,15 +31,12 @@ ITH ChargeAssignments AS (
         pfr.matchesProject,
         pfr.taskId,
 
-        -- Number of projects in the list (entries = line breaks + 1)
         CASE
             WHEN COALESCE(pfr.assignmentAtTime, '') = '' THEN 0
             ELSE LENGTH(pfr.assignmentAtTime)
                      - LENGTH(REPLACE(pfr.assignmentAtTime, CHR(10), '')) + 1
             END AS AssignmentsAtCharge,
 
-        -- Is the billed project one of the entries? Wrap both sides in
-        -- line breaks so only whole entries match.
         CASE
             WHEN pfr.project IS NULL OR pfr.assignmentAtTime IS NULL THEN 0
             WHEN LOCATE(CHR(10) || pfr.project.displayName || CHR(10),
@@ -60,9 +75,6 @@ SELECT
 
 FROM ChargeAssignments ca
 
--- Exclude project 0492; keep charges with no billed project for review.
--- To show only problem rows, add:
---   AND (ca.BilledProjectActive = 0 OR ca.AssignmentsAtCharge > 1)
 WHERE
     (ca.ProjectBilledTo IS NULL
         OR ca.ProjectBilledTo <> '0492')
