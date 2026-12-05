@@ -125,7 +125,7 @@ public class ONPRC_EHRModule extends ExtendedSimpleModule
     @Override
     public @Nullable Double getSchemaVersion()
     {
-        return 27.003;
+        return 27.002;
     }
 
     @Override
