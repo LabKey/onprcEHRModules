@@ -2,6 +2,8 @@
  * Copyright (c) 2014-2026 LabKey Corporation
  *
  * Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
+ * Update 2026-11-20 Changed Species filter to Pig versus Pigs for Consistency in code
+ * 2026-12-07 gdj Prep to Load to ONPRC_Billing
  */
 PARAMETERS(StartDate TIMESTAMP, EndDate TIMESTAMP)
 
@@ -152,7 +154,7 @@ LEFT JOIN study.flags fl
   )
 
 WHERE CAST(a.datefinalized AS DATE) >= CAST(STARTDATE as DATE) AND CAST(a.datefinalized AS DATE) <= CAST(ENDDATE as DATE)
-AND a.qcstate.publicdata = true --and a.participantID.demographics.species.common not in ('Rabbit','Guinea Pigs')
+AND a.qcstate.publicdata = true --and a.participantID.demographics.species.common not in ('Rabbit','Guinea Pig')
 
 
 -- Add lease setup fees for all lease starts, except day leases, PI-purchased NHPs, and sla
@@ -194,7 +196,7 @@ WHERE CAST(a.datefinalized AS DATE) >= CAST(STARTDATE as DATE) AND CAST(a.datefi
 AND a.qcstate.publicdata = true
 --only charge setup fee for leases >24H.  note: duration assumes today as end, so exclude null enddates
 AND ((a.duration > CAST(javaConstant('org.labkey.onprc_billing.ONPRC_BillingManager.DAY_LEASE_MAX_DURATION') as INTEGER)) OR ( a.assignCondition != a.releaseCondition AND a.enddate IS NULL))
-and  a.id.demographics.species Not IN ('Rabbit','Guinea Pigs')
+and  a.id.demographics.species Not IN ('Rabbit','Guinea Pig')
 AND fl.id IS NULL -- Exempt PI-purchased NHPs from lease setup fees
 
 --add released animals that need adjustments
