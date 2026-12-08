@@ -34,12 +34,9 @@ EHR.model.DataModelManager.registerMetadata('SurgicalRounds', {
                 hidden: true
             },
             p2: {
-                formEditorConfig: {
-                    xtype: 'onprc_ehr-Surg_plantextarea',
-           },
-         header: 'S2',
-        hidden: false,
-        height: 75
+             header: 'S2',
+            hidden: false,
+            height: 75
        }
 },
         'study.blood': {
