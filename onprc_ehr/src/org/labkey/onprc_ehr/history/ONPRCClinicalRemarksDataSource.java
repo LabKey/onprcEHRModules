@@ -91,7 +91,17 @@ public class ONPRCClinicalRemarksDataSource extends AbstractDataSource
         appendNote(rs, "o", "O", sb);
         appendNote(rs, "a", "A", sb);
         appendNote(rs, "p", "P", sb);
-        appendNote(rs, "p2", "P2", sb);
+
+
+        if ("Surgery".equals(category))
+        {
+            appendNote(rs, "p2", "S2", sb);
+        }
+        else
+        {
+            appendNote(rs, "p2", "P2", sb);
+        }
+
         appendNote(rs, "CEG_Plan", "CEG Plan", sb);
         appendNote(rs, "remark", "Other Remark", sb);
 
