@@ -13,15 +13,15 @@
                             <fkColumnName>employeeid</fkColumnName>
                         </fk>
                     </column>
-                    <column columnName="requirementname">
-                        <columnTitle>Training Name</columnTitle>
-                        <isHidden>false</isHidden>
-                        <fk>
-                            <fkDbSchema>ehr_compliancedb</fkDbSchema>
-                            <fkTable>requirements</fkTable>
-                            <fkColumnName>requirementname</fkColumnName>
-                        </fk>
-                    </column>
+<!--                    <column columnName="requirementname">-->
+<!--                        <columnTitle>Training Name</columnTitle>-->
+<!--                        <isHidden>false</isHidden>-->
+<!--                        <fk>-->
+<!--                            <fkDbSchema>ehr_compliancedb</fkDbSchema>-->
+<!--                            <fkTable>requirements</fkTable>-->
+<!--                            <fkColumnName>requirementname</fkColumnName>-->
+<!--                        </fk>-->
+<!--                    </column>-->
                     <column columnName="date">
                         <columnTitle>Completion Date</columnTitle>
                         <isHidden>false</isHidden>
