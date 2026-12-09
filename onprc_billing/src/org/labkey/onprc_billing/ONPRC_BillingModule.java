@@ -47,6 +47,7 @@ import org.labkey.onprc_billing.dataentry.ChargesAdvancedFormType;
 import org.labkey.onprc_billing.dataentry.ChargesFormType;
 import org.labkey.onprc_billing.dataentry.ChargesVirologyCoreFormType;
 import org.labkey.onprc_billing.dataentry.ChargesARTCoreFormType;
+import org.labkey.onprc_billing.dataentry.ChargesGeneticsCoreFormType;
 import org.labkey.onprc_billing.dataentry.ReversalFormType;
 import org.labkey.onprc_billing.notification.BillingValidationNotification;
 import org.labkey.onprc_billing.notification.FinanceNotification;
@@ -128,6 +129,9 @@ public class ONPRC_BillingModule extends ExtendedSimpleModule
 
         //Added: 9/16/2021 Kollil
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(ChargesARTCoreFormType.class, this));
+
+        //Added: Dec 2026 Kollil
+        EHRService.get().registerFormType(new DefaultDataEntryFormFactory(ChargesGeneticsCoreFormType.class, this));
 
         //NOTE: not really being used, so have disabled
         //Resource billingTriggers = getModuleResource("/scripts/onprc_billing/billing_triggers.js");
