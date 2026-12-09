@@ -55,7 +55,7 @@ Ext4.define('EHR.window.AddSurgicalCasesWindow', {
             schemaName: 'study',
             queryName: 'cases',
             sort: 'Id/curLocation/room_sortValue,Id/curLocation/cage_sortValue,Id,remark',
-            columns: 'Id,objectid,remark,lastP2,Id/curLocation/location',
+            columns: 'Id,objectid,remark,recentP2,Id/curLocation/location',
             filterArray: casesFilterArray,
             scope: this,
             success: function(results){
