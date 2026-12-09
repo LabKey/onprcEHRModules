@@ -1345,7 +1345,6 @@ public class ONPRC_EHRCustomizer extends AbstractTableCustomizer
         latestHx.setDisplayWidth("200");
         ti.addColumn(latestHx);
 
-        //does not use caseId
         SQLFragment recentp2Sql = new SQLFragment("(SELECT " + prefix + " (" + "r.p2" + ") as _expr FROM " + realTable.getSelectName() +
                 " r WHERE "
                 + " r.caseid = " + ExprColumn.STR_TABLE_ALIAS + ".objectid AND "
