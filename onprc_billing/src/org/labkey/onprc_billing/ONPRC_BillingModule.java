@@ -60,6 +60,7 @@ import org.labkey.onprc_billing.security.ONPRCBillingAdminRole;
 import org.labkey.onprc_billing.security.ONPRCVirologyAccessRole;
 import org.labkey.onprc_billing.security.ONPRCMiscChargesAccessRole;
 import org.labkey.onprc_billing.security.ONPRCArtCoreChargesAccessRole;
+import org.labkey.onprc_billing.security.ONPRCGeneticsCoreChargesAccessRole;
 import org.labkey.onprc_billing.table.ChargeableItemsCustomizer;
 import org.labkey.onprc_billing.table.ONPRC_BillingCustomizer;
 
@@ -102,6 +103,8 @@ public class ONPRC_BillingModule extends ExtendedSimpleModule
         RoleManager.registerRole(new ONPRCVirologyAccessRole());
         RoleManager.registerRole(new ONPRCMiscChargesAccessRole());
         RoleManager.registerRole(new ONPRCArtCoreChargesAccessRole());
+        RoleManager.registerRole(new ONPRCGeneticsCoreChargesAccessRole());
+
     }
 
     @Override
@@ -146,7 +149,6 @@ public class ONPRC_BillingModule extends ExtendedSimpleModule
         EHRService.get().registerMoreActionsButton(new ChargeEditButton(this, ONPRC_BillingSchema.NAME, ONPRC_BillingSchema.TABLE_CHARGE_RATES), ONPRC_BillingSchema.NAME, ONPRC_BillingSchema.TABLE_CHARGE_RATES);
         EHRService.get().registerMoreActionsButton(new ChargeEditButton(this, ONPRC_BillingSchema.NAME, ONPRC_BillingSchema.TABLE_CREDIT_ACCOUNT), ONPRC_BillingSchema.NAME, ONPRC_BillingSchema.TABLE_CREDIT_ACCOUNT);
         QueryService.get().registerPassthroughMethod("RateCalc","onprc_ehr",JdbcType.DOUBLE,5,5);
-
 
     }
 
