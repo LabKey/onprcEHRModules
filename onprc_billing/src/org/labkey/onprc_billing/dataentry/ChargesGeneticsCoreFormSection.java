@@ -43,7 +43,7 @@ public class ChargesGeneticsCoreFormSection extends SimpleFormSection
         addClientDependency(ClientDependency.supplierFromPath("onprc_ehr/window/AddAnimalsWindow.js"));
 
         addClientDependency(ClientDependency.supplierFromPath("onprc_billing/model/sources/GeneticsCoreMisc.js"));
-        addConfigSource("ARTCoreMisc");
+        addConfigSource("GeneticsCoreMisc");
 
     }
 
