@@ -462,7 +462,7 @@ public class ETLRunnable implements Runnable
                                 //log.info(StringUtils.join(likeWithIds.getParams(), ", "));
 
                                 SimpleFilter filter = new SimpleFilter();
-                                filter.addWhereClause("" + filterColumn.getSelectIdentifier() + " IN (" + likeWithIds.getSQL() + ")", likeWithIds.getParamsArray(), filterColumn.getFieldKey());
+                                filter.addWhereClause(new SQLFragment().appendIdentifier(filterColumn.getSelectIdentifier()).unsafeAppend(" IN (").append(likeWithIds).unsafeAppend(")"), filterColumn.getFieldKey());
                                 deleted += Table.delete(realTable, filter);
 
                                 // Reset the count and SQL
@@ -477,7 +477,7 @@ public class ETLRunnable implements Runnable
                             log.info(StringUtils.join(likeWithIds.getParams(), ", "));
 
                             SimpleFilter filter = new SimpleFilter();
-                            filter.addWhereClause("" + filterColumn.getSelectIdentifier() + " IN (" + likeWithIds.getSQL() + ")", likeWithIds.getParamsArray(), filterColumn.getFieldKey());
+                            filter.addWhereClause(new SQLFragment().appendIdentifier(filterColumn.getSelectIdentifier()).unsafeAppend(" IN (").append(likeWithIds).unsafeAppend(")"), filterColumn.getFieldKey());
                             deleted += Table.delete(realTable, filter);
                         }
                         else
