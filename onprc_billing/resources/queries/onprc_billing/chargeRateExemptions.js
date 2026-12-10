@@ -18,7 +18,10 @@ function beforeUpsert(row, errors){
         row.startDate = ldkUtils.removeTimeFromDate(row.startDate);
     }
 
+    // store endDate as 23:59 so the record stays active for the whole end day
     if (row.endDate){
-        row.endDate = ldkUtils.removeTimeFromDate(row.endDate);
+        var endOfDay = new Date(ldkUtils.removeTimeFromDate(row.endDate));
+        endOfDay.setHours(23, 59, 0, 0);
+        row.endDate = endOfDay;
     }
 }
