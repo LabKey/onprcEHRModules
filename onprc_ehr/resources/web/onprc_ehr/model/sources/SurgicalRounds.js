@@ -38,7 +38,7 @@ EHR.model.DataModelManager.registerMetadata('SurgicalRounds', {
             },
             P2: {
                 formEditorConfig: {
-                    xtype: 'onprc_ehr-Surg_plantextarea',
+                    xtype: 'textarea',
                 },
                 header: 'S2',
                 label: 'S2',
