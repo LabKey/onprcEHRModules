@@ -47,6 +47,7 @@ import org.labkey.onprc_billing.dataentry.ChargesAdvancedFormType;
 import org.labkey.onprc_billing.dataentry.ChargesFormType;
 import org.labkey.onprc_billing.dataentry.ChargesVirologyCoreFormType;
 import org.labkey.onprc_billing.dataentry.ChargesARTCoreFormType;
+import org.labkey.onprc_billing.dataentry.ChargesGeneticsCoreFormType;
 import org.labkey.onprc_billing.dataentry.ReversalFormType;
 import org.labkey.onprc_billing.notification.BillingValidationNotification;
 import org.labkey.onprc_billing.notification.FinanceNotification;
@@ -60,6 +61,7 @@ import org.labkey.onprc_billing.security.ONPRCBillingAdminRole;
 import org.labkey.onprc_billing.security.ONPRCVirologyAccessRole;
 import org.labkey.onprc_billing.security.ONPRCMiscChargesAccessRole;
 import org.labkey.onprc_billing.security.ONPRCArtCoreChargesAccessRole;
+import org.labkey.onprc_billing.security.ONPRCGeneticsCoreChargesAccessRole;
 import org.labkey.onprc_billing.table.ChargeableItemsCustomizer;
 import org.labkey.onprc_billing.table.ONPRC_BillingCustomizer;
 
@@ -102,6 +104,8 @@ public class ONPRC_BillingModule extends ExtendedSimpleModule
         RoleManager.registerRole(new ONPRCVirologyAccessRole());
         RoleManager.registerRole(new ONPRCMiscChargesAccessRole());
         RoleManager.registerRole(new ONPRCArtCoreChargesAccessRole());
+        RoleManager.registerRole(new ONPRCGeneticsCoreChargesAccessRole());
+
     }
 
     @Override
@@ -126,6 +130,9 @@ public class ONPRC_BillingModule extends ExtendedSimpleModule
         //Added: 9/16/2021 Kollil
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(ChargesARTCoreFormType.class, this));
 
+        //Added: Dec 2026 Kollil
+        EHRService.get().registerFormType(new DefaultDataEntryFormFactory(ChargesGeneticsCoreFormType.class, this));
+
         //NOTE: not really being used, so have disabled
         //Resource billingTriggers = getModuleResource("/scripts/onprc_billing/billing_triggers.js");
         //assert billingTriggers != null;
@@ -146,7 +153,6 @@ public class ONPRC_BillingModule extends ExtendedSimpleModule
         EHRService.get().registerMoreActionsButton(new ChargeEditButton(this, ONPRC_BillingSchema.NAME, ONPRC_BillingSchema.TABLE_CHARGE_RATES), ONPRC_BillingSchema.NAME, ONPRC_BillingSchema.TABLE_CHARGE_RATES);
         EHRService.get().registerMoreActionsButton(new ChargeEditButton(this, ONPRC_BillingSchema.NAME, ONPRC_BillingSchema.TABLE_CREDIT_ACCOUNT), ONPRC_BillingSchema.NAME, ONPRC_BillingSchema.TABLE_CREDIT_ACCOUNT);
         QueryService.get().registerPassthroughMethod("RateCalc","onprc_ehr",JdbcType.DOUBLE,5,5);
-
 
     }
 
