@@ -6,9 +6,9 @@
  *
  * Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
  */
-Ext4.define('ONPRC_EHR.form.field.Clinic_p2_Plantextarea', {
+Ext4.define('ONPRC_EHR.form.field.Plantextarea', {
     extend: 'Ext.form.field.TextArea',
-    alias: 'widget.onprc_ehr-Clinic_p2_Plantextarea',
+    alias: 'widget.onprc_ehr-Plantextarea',
 
     onAnimalChange: function(){
         this.updateDisplayEl();
