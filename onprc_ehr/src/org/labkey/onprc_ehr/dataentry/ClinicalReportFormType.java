@@ -27,7 +27,7 @@ import org.labkey.api.ehr.dataentry.TaskForm;
 import org.labkey.api.ehr.dataentry.TaskFormSection;
 import org.labkey.api.ehr.dataentry.WeightFormSection;
 import org.labkey.api.ehr.dataentry.DrugAdministrationFormSection;
-import org.labkey.api.ehr.security.EHRClinicalEntryPermission;
+import org.labkey.onprc_ehr.security.ONPRC_EHRRoundsClinicalPermission;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.Queryable;
 import org.labkey.api.view.template.ClientDependency;
@@ -100,6 +100,9 @@ public class ClinicalReportFormType extends TaskForm
         addClientDependency(ClientDependency.supplierFromPath("onprc_ehr/model/sources/ClinicalReport.js"));
         addClientDependency(ClientDependency.supplierFromPath("onprc_ehr/model/sources/CaseMgmt.js"));
 
+        //  Modified: 12-12-2026
+        addClientDependency(ClientDependency.supplierFromPath("onprc_ehr/form/field/Clinic_p2_PlantextArea.js"));
+
 
         //  Added: 7-22-2025  R.Blasa
         addClientDependency(ClientDependency.supplierFromPath("onprc_ehr/panel/ExamCasesHousingDataEntryPanel.js"));
@@ -128,7 +131,7 @@ public class ClinicalReportFormType extends TaskForm
     @Override
     protected boolean canInsert()
     {
-        if (!getCtx().getContainer().hasPermission(getCtx().getUser(), EHRClinicalEntryPermission.class))
+        if (!getCtx().getContainer().hasPermission(getCtx().getUser(), ONPRC_EHRRoundsClinicalPermission.class))
             return false;
 
         return super.canInsert();
