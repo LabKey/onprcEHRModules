@@ -100,6 +100,9 @@ public class ClinicalReportFormType extends TaskForm
         addClientDependency(ClientDependency.supplierFromPath("onprc_ehr/model/sources/ClinicalReport.js"));
         addClientDependency(ClientDependency.supplierFromPath("onprc_ehr/model/sources/CaseMgmt.js"));
 
+        //  Modified: 12-12-2026
+        addClientDependency(ClientDependency.supplierFromPath("onprc_ehr/form/field/Clinic_p2_PlantextArea.js"));
+
 
         //  Added: 7-22-2025  R.Blasa
         addClientDependency(ClientDependency.supplierFromPath("onprc_ehr/panel/ExamCasesHousingDataEntryPanel.js"));
