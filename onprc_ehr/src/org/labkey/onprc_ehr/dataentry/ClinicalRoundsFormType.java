@@ -71,6 +71,8 @@ public class ClinicalRoundsFormType extends TaskForm
 
         addClientDependency(ClientDependency.supplierFromPath("ehr/model/sources/ClinicalDefaults.js"));
         addClientDependency(ClientDependency.supplierFromPath("onprc_ehr/model/sources/ClinicalRounds.js"));
+        addClientDependency(ClientDependency.supplierFromPath("onprc_ehr/form/field/Clinic_p2_PlantextArea.js"));
+
 
         setDisplayReviewRequired(true);
 
