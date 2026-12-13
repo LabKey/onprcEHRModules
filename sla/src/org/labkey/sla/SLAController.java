@@ -19,6 +19,7 @@ package org.labkey.sla;
 import jakarta.mail.Message;
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.json.JSONObject;
 import org.labkey.api.action.ApiResponse;
@@ -49,6 +50,9 @@ import org.labkey.api.security.permissions.InsertPermission;
 import org.labkey.api.security.permissions.ReadPermission;
 import org.labkey.api.settings.LookAndFeelProperties;
 import org.labkey.api.util.ConfigurationException;
+import org.labkey.api.util.DOM;
+import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 import org.labkey.api.util.MailHelper;
 import org.labkey.api.util.MimeMap.MimeType;
 import org.labkey.api.util.PageFlowUtil;
@@ -76,7 +80,13 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
+
+import static org.labkey.api.util.DOM.A;
+import static org.labkey.api.util.DOM.Attribute.href;
+import static org.labkey.api.util.DOM.at;
 
 
 public class SLAController extends SpringActionController
@@ -116,18 +126,18 @@ public class SLAController extends SpringActionController
         @Override
         public ModelAndView getConfirmView(ValidateEtlSyncForm form, BindException errors) throws Exception
         {
-            StringBuilder sb = new StringBuilder();
-            sb.append("The following text describes the results of comparing the LabKey data with the MSSQL records from the production instance on the same server as this DB instance.  Clicking OK will cause the system to attempt to repair any differences.  Please do this very carefully.<br>");
-            sb.append("<br><br>");
+            HtmlStringBuilder html = HtmlStringBuilder.of()
+                    .unsafeAppend("The following text describes the results of comparing the LabKey data with the MSSQL records from the production instance on the same server as this DB instance.  Clicking OK will cause the system to attempt to repair any differences.  Please do this very carefully.<br>")
+                    .unsafeAppend("<br><br>");
 
             ETLRunnable runnable = new ETLRunnable();
-            String msg = runnable.validateEtlSync(false);
+            HtmlString msg = runnable.validateEtlSync(false);
             if (msg != null)
-                sb.append(msg);
+                html.append(msg);
             else
-                sb.append("There are no discrepancies<br>");
+                html.unsafeAppend("There are no discrepancies<br>");
 
-            return new HtmlView(sb.toString());
+            return new HtmlView(html.getHtmlString());
         }
 
         @Override
@@ -390,16 +400,53 @@ public class SLAController extends SpringActionController
     @RequiresPermission(InsertPermission.class)
     public static class SendPurchaseOrderNotificationAction extends MutatingApiAction<PurchaseOrderEmailForm>
     {
+        private static final Set<String> ACTIONS = Set.of("SUBMITTED", "UPDATED");
+
+        private PurchaseForm _order;
+        private Requestor _requestor;
+        private Vendor _vendor;
+
+        @Override
+        public void validateForm(PurchaseOrderEmailForm form, Errors errors)
+        {
+            if (!ACTIONS.contains(form.getAction()))
+            {
+                errors.reject(ERROR_MSG, "Invalid action. Expected one of: " + ACTIONS);
+                return;
+            }
+
+            if (StringUtils.isBlank(form.getObjectId()))
+            {
+                errors.reject(ERROR_MSG, "No purchase order objectId provided.");
+                return;
+            }
+
+            _order = SLAManager.get().getPurchaseOrder(getContainer(), form.getObjectId());
+            if (_order == null)
+            {
+                errors.reject(ERROR_MSG, "No purchase order found for objectId: " + form.getObjectId());
+                return;
+            }
+
+            _requestor = SLAManager.get().getRequestor(getContainer(), _order.getRequestorid());
+            if (_requestor == null)
+                errors.reject(ERROR_MSG, "No requestor found for purchase order: " + _order.getRowid());
+
+            _vendor = SLAManager.get().getVendor(getContainer(), _order.getVendorid());
+            if (_vendor == null)
+                errors.reject(ERROR_MSG, "No vendor found for purchase order: " + _order.getRowid());
+        }
+
         @Override
         public Object execute(PurchaseOrderEmailForm form, BindException errors) throws Exception
         {
             ApiSimpleResponse response = new ApiSimpleResponse();
             DateFormat df = new SimpleDateFormat("MM/dd/yyyy");
 
-            PurchaseForm order = SLAManager.get().getPurchaseOrder(getContainer(), form.getObjectId());
-            Requestor requestor = SLAManager.get().getRequestor(getContainer(), order.getRequestorid());
+            PurchaseForm order = _order;
+            Requestor requestor = _requestor;
             User requestUser = UserManager.getUser(requestor.getUserid());
-            Vendor vendor = SLAManager.get().getVendor(getContainer(), order.getVendorid());
+            Vendor vendor = _vendor;
 
             IACUCProject project = SLAManager.get().getProject(order.getProject());
             String projectDisplay = "";
@@ -431,50 +478,54 @@ public class SLAController extends SpringActionController
                 slaAdminUsers.addAll(SecurityManager.getAllGroupMembers(SecurityManager.getGroup(slaAdminGroupId), MemberType.ACTIVE_USERS, true));
             }
 
-            String url = new ActionURL("sla", "reviewPurchaseOrder", getContainer()).addParameter("rowId", String.valueOf(order.getRowid())).getURIString();
-            //String subject = "TEST EMAIL: SLA Purchase Order " + (form.getAction().equals("SUBMITTED") ? "Submission" : "Updated") + ": " + order.getRowid();
-            //String subject = "SLA Purchase Order " + (form.getAction().equals("SUBMITTED") ? "Submission" : "Updated") + ": " + order.getRowid();
+            ActionURL url = new ActionURL("sla", "reviewPurchaseOrder", getContainer()).addParameter("rowId", order.getRowid());
             String subject = "SLA Purchase Order " + (form.getAction().equals("SUBMITTED") ? "Submitted" : "Updated") + ". Project: " + projectNum + ", Requestor: " + requestor.getFirstname() + " " + requestor.getLastname();
-            //String msgHtml = "***PLEASE IGNORE THIS EMAIL. THIS IS A TEST EMAIL***<br/><br/>"
-            String msgHtml = "A SMALL LAB ANIMAL PURCHASE ORDER HAS BEEN " + form.getAction() + "!<br/><br/>"
-                    + "The order included the following information:<br/>"
-                    + "IACUC PROJECT: " + projectDisplay + "<br/>"
-                    + "PRIMARY INVESTIGATOR: " + investigatorDisplay + "<br/>"
-                    + "REQUESTOR: " + requestor.getFirstname() + " " + requestor.getLastname() + "<br/>"
-                    + "REQUESTOR PHONE: " + (requestor.getPhone() != null ? requestor.getPhone() : "")
-                    + "  REQUESTOR EMAIL: " + (requestUser != null ? requestUser.getEmail() : requestor.getEmail()) + "<br/>"
-                    + "VENDOR NAME: " + vendor.getName() + "<br/>"
-                    + (order.getHousingconfirmed() != null && order.getHousingconfirmed() == 3 ? "HOUSING AVAILABILITY: Denied<br/>" : "")
-                    + "<br/>";
-//                    _log.error("email msg " + msgHtml);
+            HtmlStringBuilder msgHtml = HtmlStringBuilder.of()
+                    .unsafeAppend("A SMALL LAB ANIMAL PURCHASE ORDER HAS BEEN ").append(form.getAction()).unsafeAppend("!<br/><br/>")
+                    .unsafeAppend("The order included the following information:<br/>")
+                    .unsafeAppend("IACUC PROJECT: ").append(projectDisplay).append(HtmlString.BR)
+                    .unsafeAppend("PRIMARY INVESTIGATOR: ").append(investigatorDisplay).append(HtmlString.BR)
+                    .unsafeAppend("REQUESTOR: ").append(requestor.getFirstname() + " " + requestor.getLastname()).append(HtmlString.BR)
+                    .unsafeAppend("REQUESTOR PHONE: ").append(Objects.toString(requestor.getPhone(), ""))
+                    .unsafeAppend("  REQUESTOR EMAIL: ").append(requestUser != null ? requestUser.getEmail() : requestor.getEmail()).append(HtmlString.BR)
+                    .unsafeAppend("VENDOR NAME: ").append(vendor.getName()).append(HtmlString.BR);
+            if (order.getHousingconfirmed() != null && order.getHousingconfirmed() == 3)
+                msgHtml.unsafeAppend("HOUSING AVAILABILITY: Denied<br/>");
+            msgHtml.append(HtmlString.BR);
 
             for (PurchaseDetails orderDetail : order.getPurchaseDetails())
             {
-                String orderDetailStatus = getOrderDetailStatus(order, orderDetail);
-                msgHtml += "The following purchase order has been " + orderDetailStatus + ".<br/>";
-                msgHtml += "SPECIES: " + (orderDetail.getSpecies() != null ? orderDetail.getSpecies() : "")
-                        + "  SEX: " + (orderDetail.getGender() != null ? orderDetail.getGender() : "")
-                        + "  STRAIN or STOCK NUM: " + (orderDetail.getStrain() != null ? orderDetail.getStrain() : "") + "<br/>"
-                        + "AGE: " + (orderDetail.getAge() != null ? orderDetail.getAge() : "")
-                        + "  WEIGHT: " + (orderDetail.getWeight() != null ? orderDetail.getWeight() : "")
-                        + "  GESTATION: " + (orderDetail.getGestation() != null ? orderDetail.getGestation() : "") + "<br/>"
-                        + "NUM OF ANIMALS ORDERED: " + (orderDetail.getAnimalsordered() != null ? orderDetail.getAnimalsordered() : "")
-                        + (orderDetail.getAnimalsreceived() != null ? " NUM OF ANIMALS RECEIVED: " + orderDetail.getAnimalsreceived() : "") + "<br/>"
-                        + "EXPECTED ARRIVAL DATE: " + (orderDetail.getExpectedarrivaldate() != null ? df.format(orderDetail.getExpectedarrivaldate()) : "") + "<br/>"
-                        + "  REQUESTED ARRIVAL DATE: " + (orderDetail.getRequestedarrivaldate() != null ? df.format(orderDetail.getRequestedarrivaldate()) : "") + "<br/>"
-                        + (orderDetail.getReceiveddate() != null ? "RECEIVED BY: " + (orderDetail.getReceivedby() != null ? orderDetail.getReceivedby() : "")
-                        + "RECEIVED DATE: " + df.format(orderDetail.getReceiveddate()) + "<br/>" : "")
-                        + (orderDetail.getDatecancelled() != null ? "DATE CANCELLED: " + df.format(orderDetail.getDatecancelled()) + "<br/>" : "")
-                        + "<br/>";
+                msgHtml.unsafeAppend("The following purchase order has been ").append(getOrderDetailStatus(order, orderDetail)).unsafeAppend(".<br/>")
+                        .unsafeAppend("SPECIES: ").append(Objects.toString(orderDetail.getSpecies(), ""))
+                        .unsafeAppend("  SEX: ").append(Objects.toString(orderDetail.getGender(), ""))
+                        .unsafeAppend("  STRAIN or STOCK NUM: ").append(Objects.toString(orderDetail.getStrain(), "")).append(HtmlString.BR)
+                        .unsafeAppend("AGE: ").append(Objects.toString(orderDetail.getAge(), ""))
+                        .unsafeAppend("  WEIGHT: ").append(Objects.toString(orderDetail.getWeight(), ""))
+                        .unsafeAppend("  GESTATION: ").append(Objects.toString(orderDetail.getGestation(), "")).append(HtmlString.BR)
+                        .unsafeAppend("NUM OF ANIMALS ORDERED: ").append(Objects.toString(orderDetail.getAnimalsordered(), ""));
+                if (orderDetail.getAnimalsreceived() != null)
+                    msgHtml.unsafeAppend(" NUM OF ANIMALS RECEIVED: ").append(Objects.toString(orderDetail.getAnimalsreceived()));
+                msgHtml.append(HtmlString.BR)
+                        .unsafeAppend("EXPECTED ARRIVAL DATE: ").append(orderDetail.getExpectedarrivaldate() != null ? df.format(orderDetail.getExpectedarrivaldate()) : "").append(HtmlString.BR)
+                        .unsafeAppend("  REQUESTED ARRIVAL DATE: ").append(orderDetail.getRequestedarrivaldate() != null ? df.format(orderDetail.getRequestedarrivaldate()) : "").append(HtmlString.BR);
+                if (orderDetail.getReceiveddate() != null)
+                {
+                    msgHtml.unsafeAppend("RECEIVED BY: ").append(Objects.toString(orderDetail.getReceivedby(), ""))
+                            .unsafeAppend("RECEIVED DATE: ").append(df.format(orderDetail.getReceiveddate())).append(HtmlString.BR);
+                }
+                if (orderDetail.getDatecancelled() != null)
+                    msgHtml.unsafeAppend("DATE CANCELLED: ").append(df.format(orderDetail.getDatecancelled())).append(HtmlString.BR);
+                msgHtml.append(HtmlString.BR);
             }
-            msgHtml += "Please check the <a href='" + url + "'>purchase order</a> for more details!<br/><br/>"
-                    + "THANK YOU!";
+            msgHtml.unsafeAppend("Please check the ")
+                    .append(DOM.createHtml(A(at(href, url.getURIString()), "purchase order")))
+                    .unsafeAppend(" for more details!<br/><br/>THANK YOU!");
 
             try
             {
                 MailHelper.MultipartMessage message = MailHelper.createMultipartMessage();
                 message.setSubject(subject);
-                message.setContent(msgHtml, MimeType.HTML.getContentType());
+                message.setContent(msgHtml.toString(), MimeType.HTML.getContentType());
                 message.setFrom(LookAndFeelProperties.getInstance(getContainer()).getSystemEmailAddress());
 
                 if (requestUser != null)
@@ -504,7 +555,7 @@ public class SLAController extends SpringActionController
             // 1. Order submitted – If ("ConfirmationNum is NULL") - DEFAULT
             // 2. Order placed with vendor – If ("ConfirmationNum is not NULL" AND "OrderDate is not NULL)
             // 3. Order received – If ("ReceivedDate is not NULL" AND "Receivedby is not NULL") AND ("OrderDate is not NULL") AND ("DateCancelled is NULL" AND "Cancelledby is null")
-            // 4. Order cancelled –If ("DateCancelled is not NULL" AND "Cancelledby is not null")
+            // 4. Order canceled – If ("DateCancelled is not NULL" AND "Cancelledby is not null")
             if (details.getDatecancelled() != null && details.getCancelledby() != null)
             {
                 return "CANCELLED";
