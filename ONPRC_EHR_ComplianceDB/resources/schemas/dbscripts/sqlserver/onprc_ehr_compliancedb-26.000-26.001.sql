@@ -4,6 +4,6 @@ ALTER TABLE ehr_compliancedb.requirements
 GO
 
 ALTER TABLE ehr_compliancedb.requirements
-ALTER COLUMN type NOT NULL;
+ALTER COLUMN type varchar(255) NOT NULL;
 
 GO
