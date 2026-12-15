@@ -19,6 +19,7 @@ import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.jetbrains.annotations.Nullable;
 import org.labkey.api.collections.CaseInsensitiveHashMap;
 import org.labkey.api.data.ColumnInfo;
 import org.labkey.api.data.CompareType;
@@ -54,6 +55,8 @@ import org.labkey.api.security.UserManager;
 import org.labkey.api.security.ValidEmail;
 import org.labkey.api.settings.AppProps;
 import org.labkey.api.study.DatasetTable;
+import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 import org.labkey.api.util.PageFlowUtil;
 import org.labkey.api.util.ResultSetUtil;
 import org.labkey.api.view.ActionURL;
@@ -1007,7 +1010,7 @@ public class ETLRunnable implements Runnable
         return isRunning;
     }
 
-    public String validateEtlSync(boolean attemptRepair) throws Exception
+    public @Nullable HtmlString validateEtlSync(boolean attemptRepair)
     {
         try
         {
@@ -1024,16 +1027,15 @@ public class ETLRunnable implements Runnable
 
             UserSchema slaSchema = QueryService.get().getUserSchema(user, container, "sla");
 
-            StringBuilder sb = new StringBuilder();
-            String result = validateEtlScript(slaQueries, slaSchema, attemptRepair);
+            HtmlString result = validateEtlScript(slaQueries, slaSchema, attemptRepair);
             if (result != null)
             {
-                sb.append("Validating SLA Schema:<br>");
-                sb.append(result);
-                sb.append("<hr>");
+                return HtmlStringBuilder.of()
+                        .unsafeAppend("Validating SLA Schema:<br>")
+                        .append(result)
+                        .unsafeAppend("<hr>")
+                        .getHtmlString();
             }
-
-            return sb.toString();
         }
         catch (Exception | BadConfigException e)
         {
@@ -1043,12 +1045,8 @@ public class ETLRunnable implements Runnable
         return null;
     }
 
-    public final static Set<String> CANNOT_TRUNCATE = new HashSet<>()
-    {
-        {
-
-        }
-    };
+    // TODO: always empty. Remove this and check above?
+    public final static Set<String> CANNOT_TRUNCATE = Set.of();
 
     private final Map<String, String[]> LK_TO_IRIS = new HashMap<>()
     {
@@ -1059,15 +1057,14 @@ public class ETLRunnable implements Runnable
             put("purchasedetails", new String[]{"SLA_Purchasedetails"});
             put("requestors", new String[]{"SLA_Purchase"});
             put("vendors", new String[]{"Ref_SLAVendors"});
-
         }
     };
 
     private final String[] TABLES_WITH_LK_ADDITIONS = new String[]{};
 
-    private String validateEtlScript(Map<String, String> queries, UserSchema schema, boolean attemptRepair) throws BadConfigException
+    private @Nullable HtmlString validateEtlScript(Map<String, String> queries, UserSchema schema, boolean attemptRepair) throws BadConfigException
     {
-        StringBuilder sb = new StringBuilder();
+        HtmlStringBuilder sb = HtmlStringBuilder.of();
         DbScope scope = schema.getDbSchema().getScope();
         String sql = null;
         boolean hasErrors = false;
@@ -1136,8 +1133,8 @@ public class ETLRunnable implements Runnable
                     {
                         ps.setBytes(i, DEFAULT_VERSION);
                     }
-                    sb.append("*************************<br>");
-                    sb.append("validating ETL for table: " + targetTableName + "<br><br>");
+                    sb.unsafeAppend("*************************<br>");
+                    sb.unsafeAppend("validating ETL for table: ").append(targetTableName).unsafeAppend("<br><br>");
                     rs = ps.executeQuery();
                     Set<String> missingFromLK = new HashSet<>();
                     Set<String> toDeleteFromLK = new HashSet<>();
@@ -1158,13 +1155,13 @@ public class ETLRunnable implements Runnable
                     boolean hasLKInserts = Arrays.asList(TABLES_WITH_LK_ADDITIONS).contains(targetTableName);
                     if (!missingFromLK.isEmpty() || (!toDeleteFromLK.isEmpty() && !hasLKInserts))
                     {
-                        sb.append("table: " + targetTableName + (realTable == null ? "" : " (" + realTable.getSelectName() + ") ") + " has " + missingFromLK.size() + " records missing and " + toDeleteFromLK.size() + " to delete<br>");
+                        sb.append("table: " + targetTableName + " (" + realTable.getSelectName() + ")  has " + missingFromLK.size() + " records missing and " + toDeleteFromLK.size() + " to delete").append(HtmlString.BR);
                         if (!missingFromLK.isEmpty())
                         {
-                            sb.append("records missing:<br>");
+                            sb.unsafeAppend("records missing:<br>");
                             List<String> toShow = new ArrayList<>();
                             toShow.addAll(missingFromLK);
-                            sb.append("'" + StringUtils.join(toShow, "','") + "'").append("<br><br>");
+                            sb.append("'" + StringUtils.join(toShow, "','") + "'").unsafeAppend("<br><br>");
 
                             if (attemptRepair)
                             {
@@ -1205,10 +1202,10 @@ public class ETLRunnable implements Runnable
 
                         if (!toDeleteFromLK.isEmpty() && !hasLKInserts)
                         {
-                            sb.append("to delete from LabKey:<br>");
+                            sb.unsafeAppend("to delete from LabKey:<br>");
                             List<String> toShow = new ArrayList<>();
                             toShow.addAll(toDeleteFromLK);
-                            sb.append("'" + StringUtils.join(toShow, "','") + "'").append("<br><br>");
+                            sb.append("'" + StringUtils.join(toShow, "','") + "'").unsafeAppend("<br><br>");
                             if (attemptRepair)
                             {
                                 //rather than delete directly, append record into deleted_records and let the next ETL handle it.
@@ -1260,7 +1257,7 @@ public class ETLRunnable implements Runnable
 
         if (hasErrors)
         {
-            return sb.toString();
+            return sb.getHtmlString();
         }
 
         return null;
