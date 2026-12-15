@@ -27,11 +27,13 @@ import org.labkey.api.data.SimpleFilter;
 import org.labkey.api.data.Sort;
 import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.security.User;
 import org.labkey.api.util.PageFlowUtil;
+import org.labkey.api.view.ActionURL;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -111,7 +113,7 @@ public class VetReviewNotification extends ColonyAlertsNotification
         if (total > 0)
         {
             msg.append("<br><b>ALERT: " + total + " animals found with alopecia score of 4 or 5 with open behavioral case for alopecia in the last 7 days. ");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "study", "DVMAlertforAlopeciaCases", null)  + "'>Click here to view the data in a grid view</a></b>\n");
+            msg.append(EmailLinks.link("Click here to view the data in a grid view", getExecuteQueryUrl(c, "study", "DVMAlertforAlopeciaCases", null)) + "</b>\n");
             msg.append("<br>");
 
             //Display the report in the email
@@ -137,9 +139,9 @@ public class VetReviewNotification extends ColonyAlertsNotification
 
             ts2.forEach(object -> {
                 Results rs = new ResultsImpl(object, colMap);
-                String url = getParticipantURL(c, rs.getString("Id"));
+                ActionURL url = getParticipantURL(c, rs.getString("Id"));
 
-                msg.append("<td style='border: 1px solid black;'> <a href='" + url + "'>" + PageFlowUtil.filter(rs.getString("Id")) + "</a> </td>\n");
+                msg.append("<td style='border: 1px solid black;'> " + EmailLinks.link(rs.getString("Id"), url) + " </td>\n");
                 msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("Room")) + "</td>");
                 msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("Cage")) + "</td>");
                 msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("AlertObservationDate")) + "</td>");
@@ -189,7 +191,7 @@ public class VetReviewNotification extends ColonyAlertsNotification
 
         TableSelector ts = new TableSelector(ti, cols.values(), filter, new Sort("Id"));
         final List<String> rows = new ArrayList<>();
-        final String urlBase = getExecuteQueryUrl(c, "study", "demographics", "Vet Review") + "&query.Id~eq=";
+        final ActionURL urlBase = getExecuteQueryUrl(c, "study", "demographics", "Vet Review");
         ts.forEach(new Selector.ForEachBlock<>()
         {
             @Override
@@ -198,7 +200,7 @@ public class VetReviewNotification extends ColonyAlertsNotification
                 Results rs = new ResultsImpl(object, cols);
 
                 rows.add("<tr><td>" +
-                        "<a href='" + urlBase + rs.getString(FieldKey.fromString("Id")) + "'>" + rs.getString(FieldKey.fromString("Id")) + "</a></td>" +
+                        EmailLinks.link(rs.getString(FieldKey.fromString("Id")), urlBase.clone().addParameter("query.Id~eq", rs.getString(FieldKey.fromString("Id")))) + "</td>" +
                         "<td>" + (rs.getString(FieldKey.fromString("assignedVet")) == null ? "NONE" : rs.getString(FieldKey.fromString("assignedVet"))) + "</td>" +
                         "<td>" + getDateFormat(c).format(rs.getDate(FieldKey.fromString("earliestRemarkSinceReview"))) + "</td>" +
                         "<td>" + (rs.getDate(FieldKey.fromString("lastVetReview")) == null ? "Never" : getDateFormat(c).format(rs.getDate(FieldKey.fromString("lastVetReview")))) + "</td>" +
@@ -233,8 +235,8 @@ public class VetReviewNotification extends ColonyAlertsNotification
         {
             msg.append("<b>WARNING: There are " + count + " living animals that do not currently have an assigned vet.  Vet assignment is controlled by open cases, project assignment and housing.  This likely means the table governing which vets are assigned to the various locations/projects needs to be updated.</b><br>\n");
 
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "demographics", "By Location", filter) + "'>Click here to view the list of animals without an assigned vet</a></p>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "onprc_ehr", "vet_assignment_summary", null) + "'>Click here to view or update the rules governing vet assignment</a></p>\n");
+            msg.append("<p>" + EmailLinks.link("Click here to view the list of animals without an assigned vet", getExecuteQueryUrl(c, "study", "demographics", "By Location", filter)) + "</p>\n");
+            msg.append("<p>" + EmailLinks.link("Click here to view or update the rules governing vet assignment", getExecuteQueryUrl(c, "onprc_ehr", "vet_assignment_summary", null)) + "</p>\n");
             msg.append("<hr>\n");
         }
     }

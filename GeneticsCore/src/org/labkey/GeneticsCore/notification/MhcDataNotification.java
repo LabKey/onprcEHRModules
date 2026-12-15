@@ -25,6 +25,7 @@ import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
 import org.labkey.api.di.DataIntegrationService;
 import org.labkey.api.ldk.notification.AbstractNotification;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.ldk.notification.NotificationService;
 import org.labkey.api.module.ModuleLoader;
 import org.labkey.api.query.FieldKey;
@@ -122,7 +123,7 @@ public class MhcDataNotification extends AbstractNotification
         if (!rows.isEmpty())
         {
             msg.append("<b>WARNING: There are ").append(rows.size() == maxRows ? "at least " : "").append(rows.size()).append(" ").append("discordant cached genotypes").append("</b><br>\n");
-            msg.append("<p/><a href='").append(getExecuteQueryUrl(c, schemaName, queryName, null, filter)).append("'>Click here to view them</a><br>\n\n");
+            msg.append("<p/>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, schemaName, queryName, null, filter))).append("<br>\n\n");
             msg.append("<p/>\n\n");
             msg.append("<style>.bordered-table { border-collapse: collapse; width: 100%;} .bordered-table th, .bordered-table td { border: 1px solid #333; padding: 8px; text-align: left;}</style>");
 

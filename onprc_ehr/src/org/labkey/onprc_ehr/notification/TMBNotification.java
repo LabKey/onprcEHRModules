@@ -19,6 +19,7 @@ import org.labkey.api.data.CompareType;
 import org.labkey.api.data.Container;
 import org.labkey.api.data.SimpleFilter;
 import org.labkey.api.data.TableSelector;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.security.User;
@@ -88,7 +89,7 @@ public class TMBNotification extends ColonyAlertsNotification
         if (ts.getRowCount() > 0)
         {
             msg.append("<b>WARNING: There are " + ts.getRowCount() + " matings that occurred 30-36 days ago</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Matings", "30-36 Days Ago") + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>" + EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Matings", "30-36 Days Ago")) + "<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -101,7 +102,7 @@ public class TMBNotification extends ColonyAlertsNotification
         if (count > 0)
         {
             msg.append("<b>Alert: There are " + count + " animals known to be pregnant, based on pregnancy confirmations (ultrasound/hormone tests) only.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "pregnantAnimals", null) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>" + EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "pregnantAnimals", null)) + "<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }

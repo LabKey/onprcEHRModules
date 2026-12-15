@@ -29,6 +29,7 @@ import org.labkey.api.data.Sort;
 import org.labkey.api.data.SqlSelector;
 import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryDefinition;
@@ -37,6 +38,7 @@ import org.labkey.api.query.QueryService;
 import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
 import org.labkey.api.util.PageFlowUtil;
+import org.labkey.api.view.ActionURL;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -148,7 +150,7 @@ public class BehaviorNotification extends ColonyAlertsNotification
         {
             msg.append("<b>Animals under the age of 3 with an active assignment excluding the U42 & U42E assignments:</b><p>");
             msg.append( total + " entries found. ");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "study", "AssignmentsUnderTheAge", null)  + "'>Click here to view them</a>\n");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "AssignmentsUnderTheAge", null)) + "\n");
             msg.append("<hr>\n\n");
         }
         else {
@@ -167,7 +169,7 @@ public class BehaviorNotification extends ColonyAlertsNotification
         {
             msg.append("<b>Animals under the age of 3 with \"Assignment pool\" notes:</b><p>");
             msg.append( total + " entries found. ");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "study", "AssignmentPoolUnderTheAge", null)  + "'>Click here to view them</a>\n");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "AssignmentPoolUnderTheAge", null)) + "\n");
             msg.append("<hr>\n\n");
         }
         else {
@@ -191,7 +193,7 @@ public class BehaviorNotification extends ColonyAlertsNotification
         {
             msg.append("<b>Assignments starting in the next 1-14 days:</b><p>");
             msg.append( total + " entries found. ");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "study", "AssignmentsStartingNext1to14Days", null)  + "'>Click here to view them</a>\n");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "AssignmentsStartingNext1to14Days", null)) + "\n");
             msg.append("<hr>\n\n");
         }
         else {
@@ -215,7 +217,7 @@ public class BehaviorNotification extends ColonyAlertsNotification
         {
             msg.append("<b>Assignments started in the past 1-7 days:</b><p>");
             msg.append( total + " entries found. ");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "study", "AssignmentsStartedPast1to7Days", null)  + "'>Click here to view them</a>\n");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "AssignmentsStartedPast1to7Days", null)) + "\n");
             msg.append("<hr>\n\n");
         }
         else {
@@ -245,7 +247,7 @@ public class BehaviorNotification extends ColonyAlertsNotification
         if (count > 0) {
             msg.append("<b>Assignments created in the past 24hrs:</b><p>");
             msg.append( count + " entries found. ");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "study", "AssignmentsCreatedInPast1Day", null)  + "'>Click here to view them in a separate window</a>\n");
+            msg.append(EmailLinks.link("Click here to view them in a separate window", getExecuteQueryUrl(c, "study", "AssignmentsCreatedInPast1Day", null)) + "\n");
             msg.append("\n\n");
 
             //Display the daily report in the email
@@ -277,10 +279,10 @@ public class BehaviorNotification extends ColonyAlertsNotification
 
             ts2.forEach(object -> {
                 Results rs = new ResultsImpl(object, colMap);
-                String url = getParticipantURL(c, rs.getString("Id"));
+                ActionURL url = getParticipantURL(c, rs.getString("Id"));
 
                 msg.append("<tr bgcolor = " + '"' + "#FFFACD" + '"' + ">");
-                msg.append("<td><b> <a href='" + url + "'>" + PageFlowUtil.filter(rs.getString("Id")) + "</a> </b></td>\n");
+                msg.append("<td><b> " + EmailLinks.link(rs.getString("Id"), url) + " </b></td>\n");
                 msg.append("<td>" + PageFlowUtil.filter(rs.getString("Sex")) + "</td>");
                 msg.append("<td>" + PageFlowUtil.filter(rs.getString("Room")) + "</td>");
                 msg.append("<td>" + PageFlowUtil.filter(rs.getString("Cage")) + "</td>");
@@ -326,7 +328,7 @@ public class BehaviorNotification extends ColonyAlertsNotification
         if (count > 0) {
             msg.append("<b>Assignments with new \"Release date\" added in the last 24hrs:</b><p>");
             msg.append( count + " entries found. ");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "study", "AssignmentsReleasedInPast1Day", null)  + "'>Click here to view them in a separate window</a>\n");
+            msg.append(EmailLinks.link("Click here to view them in a separate window", getExecuteQueryUrl(c, "study", "AssignmentsReleasedInPast1Day", null)) + "\n");
             msg.append("\n\n");
 
         //Display the daily report in the email
@@ -357,10 +359,10 @@ public class BehaviorNotification extends ColonyAlertsNotification
 
             ts2.forEach(object -> {
                 Results rs = new ResultsImpl(object, colMap);
-                String url = getParticipantURL(c, rs.getString("Id"));
+                ActionURL url = getParticipantURL(c, rs.getString("Id"));
 
                 msg.append("<tr>");
-                msg.append("<td style='border: 1px solid black;'><b> <a href='" + url + "'>" + PageFlowUtil.filter(rs.getString("Id")) + "</a> </b></td>\n");
+                msg.append("<td style='border: 1px solid black;'><b> " + EmailLinks.link(rs.getString("Id"), url) + " </b></td>\n");
                 msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("Sex")) + "</td>");
                 msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("Room")) + "</td>");
                 msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("Cage")) + "</td>");
@@ -400,7 +402,7 @@ public class BehaviorNotification extends ColonyAlertsNotification
         if (count > 0) {
             msg.append("<b>Animals with alopecia score of 4 or 5, but does not have an open behavioral case for alopecia:</b><p>");
             msg.append( count + " entries found. ");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "study", "AlopeciaScoreMissingBehaviorCases", null)  + "'>Click here to view them in a separate window</a>\n");
+            msg.append(EmailLinks.link("Click here to view them in a separate window", getExecuteQueryUrl(c, "study", "AlopeciaScoreMissingBehaviorCases", null)) + "\n");
             msg.append("\n\n");
 
             //Changes made byKolli, July 2026, Refer to tkt # 14974
@@ -426,10 +428,10 @@ public class BehaviorNotification extends ColonyAlertsNotification
 
             ts2.forEach(object -> {
                 Results rs = new ResultsImpl(object, colMap);
-                String url = getParticipantURL(c, rs.getString("Id"));
+                ActionURL url = getParticipantURL(c, rs.getString("Id"));
 
                 msg.append("<tr>");
-                msg.append("<td style='border: 1px solid black;'><b> <a href='" + url + "'>" + PageFlowUtil.filter(rs.getString("Id")) + "</a> </b></td>\n");
+                msg.append("<td style='border: 1px solid black;'><b> " + EmailLinks.link(rs.getString("Id"), url) + " </b></td>\n");
                 msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("Species")) + "</td>");
                 msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("gender")) + "</td>");
                 msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("ageinYearsRounded")) + "</td>");
@@ -469,7 +471,7 @@ public class BehaviorNotification extends ColonyAlertsNotification
         if (total > 0)
         {
             msg.append("There are " + total + " entries found. ");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "onprc_ehr", "NHP_Training_BehaviorAlert", null)  + "'>Click here to view them</a>\n");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "onprc_ehr", "NHP_Training_BehaviorAlert", null)) + "\n");
             msg.append("<hr>\n\n");
         }
         else
@@ -498,7 +500,10 @@ public class BehaviorNotification extends ColonyAlertsNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " DCM action items. </b><br>\n");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "study", "Notes_WithLocation", null) + "&query.actiondate~dateeq="+ getDateFormat(c).format(new Date()) + "&query.category~eq=Notes Pertaining to DAR'>Click here to view them</a><br>\n\n");
+            ActionURL url = getExecuteQueryUrl(c, "study", "Notes_WithLocation", null);
+            url.addParameter("query.actiondate~dateeq", getDateFormat(c).format(new Date()));
+            url.addParameter("query.category~eq", "Notes Pertaining to DAR");
+            msg.append(EmailLinks.link("Click here to view them", url)).append("<br>\n\n");
             msg.append("<br><hr>");
         }
         else
@@ -522,7 +527,10 @@ public class BehaviorNotification extends ColonyAlertsNotification
         msg.append("<b>DCM Alerts:</b><br><hr>");
         if (count1 > 0) {
             msg.append("<b>" + count1 + " DCM notes entries added yesterday where \"Category = Notes pertaining to DAR\". </b><br>\n");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "study", "Notes_WithLocation", null) + "&query.date~dateeq="+ formatted + "&query.category~eq=Notes Pertaining to DAR'>Click here to view them</a><br>\n\n");
+            ActionURL url = getExecuteQueryUrl(c, "study", "Notes_WithLocation", null);
+            url.addParameter("query.date~dateeq", formatted);
+            url.addParameter("query.category~eq", "Notes Pertaining to DAR");
+            msg.append(EmailLinks.link("Click here to view them", url)).append("<br>\n\n");
             msg.append("<br><hr>\n\n");
         }
         else
@@ -541,7 +549,10 @@ public class BehaviorNotification extends ColonyAlertsNotification
 
         if (count4 > 0) {
             msg.append("<b>" + count4 + " DCM notes entries removed yesterday where \"Category = Notes pertaining to DAR\". </b><br>\n");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "study", "Notes_WithLocation", null) + "&query.enddate~dateeq="+ formatted + "&query.category~eq=Notes Pertaining to DAR'>Click here to view them</a><br>\n\n");
+            ActionURL url = getExecuteQueryUrl(c, "study", "Notes_WithLocation", null);
+            url.addParameter("query.enddate~dateeq", formatted);
+            url.addParameter("query.category~eq", "Notes Pertaining to DAR");
+            msg.append(EmailLinks.link("Click here to view them", url)).append("<br>\n\n");
             msg.append("<br><hr>\n\n");
         }
         else {
@@ -556,7 +567,9 @@ public class BehaviorNotification extends ColonyAlertsNotification
         if (count2 > 0)
         {
             msg.append("<b>There are " + count2 + " flag(s) added yesterday. </b><br>\n");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "study", "Flags_WithLocation", null) + "&query.date~dateeq="+ formatted + "'>Click here to view them</a><br>\n\n");
+            ActionURL url = getExecuteQueryUrl(c, "study", "Flags_WithLocation", null);
+            url.addParameter("query.date~dateeq", formatted);
+            msg.append(EmailLinks.link("Click here to view them", url)).append("<br>\n\n");
             msg.append("<hr>");
         }
         else
@@ -571,7 +584,9 @@ public class BehaviorNotification extends ColonyAlertsNotification
         long count3 = ts3.getRowCount();
         if (count3 > 0) {
             msg.append("<b>" + count3 + " flag(s) removed yesterday. </b><br>\n");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "study", "Flags_WithLocation", null) + "&query.enddate~dateeq="+ formatted + "'>Click here to view them</a><br>\n\n");
+            ActionURL url = getExecuteQueryUrl(c, "study", "Flags_WithLocation", null);
+            url.addParameter("query.enddate~dateeq", formatted);
+            msg.append(EmailLinks.link("Click here to view them", url)).append("<br>\n\n");
             msg.append("<hr>");
         }
         else {
@@ -590,8 +605,9 @@ public class BehaviorNotification extends ColonyAlertsNotification
         long total = ts.getRowCount();
         msg.append("<b>Behavior Cases:</b><p>");
         msg.append("There are " + total + " active behavior cases (this does not include cases closed for review).  ");
-        String url = getExecuteQueryUrl(c, "study", "mostRecentObservationsBehavior", "Open Behavior Case") + "&query.isActive~eq=true";
-        msg.append("<a href='" + url + "'>Click here to view them</a>");
+        ActionURL url = getExecuteQueryUrl(c, "study", "mostRecentObservationsBehavior", "Open Behavior Case");
+        url.addParameter("query.isActive~eq", "true");
+        msg.append(EmailLinks.link("Click here to view them", url));
         msg.append("<hr>");
     }
 
@@ -604,8 +620,8 @@ public class BehaviorNotification extends ColonyAlertsNotification
         {
             msg.append("<b>Conflicting Pair IDs:</b><p>");
             msg.append("There are " + total + " pairing records with conflicting pairIds.  If this occurs, there is a bug in data entry which could cause unusual results when viewing the data.  If you see this, please contact the site administrator.  ");
-            String url = getExecuteQueryUrl(c, "study", "pairingIdConflicts", null);
-            msg.append("<a href='" + url + "'>Click here to view them</a>");
+            ActionURL url = getExecuteQueryUrl(c, "study", "pairingIdConflicts", null);
+            msg.append(EmailLinks.link("Click here to view them", url));
             msg.append("<hr>");
         }
     }
@@ -620,8 +636,9 @@ public class BehaviorNotification extends ColonyAlertsNotification
         long total = ts.getRowCount();
         msg.append("<b>Single Housed Animals:</b><p>");
         msg.append("There are " + total + " animals that have been single housed for at least 30 days.  ");
-        String url = getExecuteQueryUrl(c, "study", "demographicsDaysAlone", null, filter) + "&query.sort=-DaysAlone";
-        msg.append("<a href='" + url + "'>Click here to view them</a>");
+        ActionURL url = getExecuteQueryUrl(c, "study", "demographicsDaysAlone", null, filter);
+        url.addParameter("query.sort", "-DaysAlone");
+        msg.append(EmailLinks.link("Click here to view them", url));
         msg.append("<hr>");
     }
 
@@ -633,8 +650,8 @@ public class BehaviorNotification extends ColonyAlertsNotification
         if (total > 0)
         {
             msg.append("<b>There are " + total + " animals with temporary separations, but there is no subsequent pairing observation to indicate a reunite, permanent separation, new pair formation, etc.  These may need attention.</b><p>");
-            String url = getExecuteQueryUrl(c, "study", "pairingSeparations", null);
-            msg.append("<a href='" + url + "'>Click here to view them</a>");
+            ActionURL url = getExecuteQueryUrl(c, "study", "pairingSeparations", null);
+            msg.append(EmailLinks.link("Click here to view them", url));
             msg.append("<hr>");
         }
     }
@@ -669,17 +686,21 @@ public class BehaviorNotification extends ColonyAlertsNotification
         if (!rows.isEmpty())
         {
             msg.append("<b>There are " + rows.size() + " animals with differences in pairing since the previous day.  Note, this considers full pairs vs. non-full pairs only (ie. grooming contact is treated as non-paired).  It considers housing at midnight of the days in question.</b>  ");
-            String url = getExecuteQueryUrl(c, "study", "pairDifferences", null) + "&query.changeType~isnonblank&query.changeType~neq=Group Members Changed&query.param.Date1=" + getDateFormat(c).format(date1.getTime()) + "&query.param.Date2=" + getDateFormat(c).format(date2.getTime());
+            ActionURL url = getExecuteQueryUrl(c, "study", "pairDifferences", null);
+            url.addParameter("query.changeType~isnonblank", "");
+            url.addParameter("query.changeType~neq", "Group Members Changed");
+            url.addParameter("query.param.Date1", getDateFormat(c).format(date1.getTime()));
+            url.addParameter("query.param.Date2", getDateFormat(c).format(date2.getTime()));
 
-            msg.append("<a href='" + url + "'>Click here to view them</a><p>");
+            msg.append(EmailLinks.link("Click here to view them", url)).append("<p>");
 
             msg.append("<table border=1 style='border-collapse: collapse;'>");
             msg.append("<tr style='font-weight: bold;'><td>Id</td><td>Animals In Cage</td><td>Current Room</td><td>Current Cage</td><td>Change Type</td><td>Previous Room</td><td>Previous Cage</td><td>Pair Observations Entered On Date</td></tr>");
 
             for (Map<String, Object> row : rows)
             {
-                String animalUrl = getParticipantURL(c, (String)row.get("Id"));
-                msg.append("<tr><td><a href='" + animalUrl + "'>" + row.get("Id") + "</a></td><td>" + (row.get("animalsInCage1") == null ? "" : row.get("animalsInCage1")) + "</td><td>" + row.get("room1") + "</td><td>" + (row.get("cage1") == null ? "" : row.get("cage1")) + "</td><td>" + row.get("changeType") + "</td><td>" + (row.get("room2") == null ? "" : row.get("room2")) + "</td><td>" + (row.get("cage2") == null ? "" : row.get("cage2")) + "</td><td>" + row.get("pairObservations") + "</td></tr>");
+                ActionURL animalUrl = getParticipantURL(c, (String)row.get("Id"));
+                msg.append("<tr><td>" + EmailLinks.link((String)row.get("Id"), animalUrl) + "</td><td>" + (row.get("animalsInCage1") == null ? "" : row.get("animalsInCage1")) + "</td><td>" + row.get("room1") + "</td><td>" + (row.get("cage1") == null ? "" : row.get("cage1")) + "</td><td>" + row.get("changeType") + "</td><td>" + (row.get("room2") == null ? "" : row.get("room2")) + "</td><td>" + (row.get("cage2") == null ? "" : row.get("cage2")) + "</td><td>" + row.get("pairObservations") + "</td></tr>");
             }
 
             msg.append("</table>");
@@ -704,11 +725,12 @@ public class BehaviorNotification extends ColonyAlertsNotification
         msg.append("<b>Housing summary:</b><p>");
         msg.append("<table border=1 style='border-collapse: collapse;'>");
         msg.append("<tr style='font-weight: bold;'><td>Category</td><td># Animals</td><td>Previous Value " + (lastRunDate == null ? "" : "(" + getDateFormat(c).format(lastRunDate) + ")") + "</td></tr>");
-        final String urlBase = getExecuteQueryUrl(c, "study", "demographics", "By Location");
+        final ActionURL urlBase = getExecuteQueryUrl(c, "study", "demographics", "By Location");
 
         ts.forEach(rs -> {
             String category = rs.getString("category");
-            msg.append("<tr><td>").append(category).append("</td><td><a href='").append(urlBase).append("&query.Id/numPaired/category~eq=").append(category).append("'>").append(rs.getInt("totalAnimals")).append("</a></td><td>");
+            ActionURL url = urlBase.clone().addParameter("query.Id/numPaired/category~eq", category);
+            msg.append("<tr><td>").append(category).append("</td><td>").append(EmailLinks.link(String.valueOf(rs.getInt("totalAnimals")), url)).append("</td><td>");
             if (oldValueMap.has(category))
             {
                 msg.append(oldValueMap.get(category));

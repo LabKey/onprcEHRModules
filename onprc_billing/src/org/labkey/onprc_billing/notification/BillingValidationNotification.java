@@ -21,9 +21,11 @@ import org.labkey.api.data.SQLFragment;
 import org.labkey.api.data.SqlSelector;
 import org.labkey.api.data.TableInfo;
 import org.labkey.api.ehr.EHRService;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
+import org.labkey.api.view.ActionURL;
 import org.labkey.onprc_billing.ONPRC_BillingManager;
 import org.labkey.onprc_billing.ONPRC_BillingSchema;
 
@@ -147,13 +149,13 @@ public class BillingValidationNotification extends FinanceNotification
         if (count > 0)
         {
             msg.append("<b>Warning: there are " + count + " " + label + " items expected, but not present in invoiced items.</b><p>");
-            String url = getExecuteQueryUrl(financeContainer, "onprc_billing", queryName1, null);
-            url += "&query.param.StartDate=" + getDateFormat(financeContainer).format(startDate);
-            url += "&query.param.EndDate=" + getDateFormat(financeContainer).format(enddate);
-            url += "&query.param.NumDays=" + (int) numDays;
-            url += "&query.sort=-date,Id";
+            ActionURL url = getExecuteQueryUrl(financeContainer, "onprc_billing", queryName1, null);
+            url.addParameter("query.param.StartDate", getDateFormat(financeContainer).format(startDate));
+            url.addParameter("query.param.EndDate", getDateFormat(financeContainer).format(enddate));
+            url.addParameter("query.param.NumDays", (int) numDays);
+            url.addParameter("query.sort", "-date,Id");
 
-            msg.append("<a href='" + url + "'>Click here to view them</a>");
+            msg.append(EmailLinks.link("Click here to view them", url));
             msg.append("<hr>");
         }
 
@@ -169,13 +171,13 @@ public class BillingValidationNotification extends FinanceNotification
         if (count2 > 0)
         {
             msg.append("<b>Warning: there are " + count2 + " " + label + " items present in invoiced items, but not expected.</b><p>");
-            String url = getExecuteQueryUrl(financeContainer, "onprc_billing", queryName2, null);
-            url += "&query.param.StartDate=" + getDateFormat(financeContainer).format(startDate);
-            url += "&query.param.EndDate=" + getDateFormat(financeContainer).format(enddate);
-            url += "&query.param.NumDays=" + (int) numDays;
-            url += "&query.sort=-date,Id";
+            ActionURL url = getExecuteQueryUrl(financeContainer, "onprc_billing", queryName2, null);
+            url.addParameter("query.param.StartDate", getDateFormat(financeContainer).format(startDate));
+            url.addParameter("query.param.EndDate", getDateFormat(financeContainer).format(enddate));
+            url.addParameter("query.param.NumDays", (int) numDays);
+            url.addParameter("query.sort", "-date,Id");
 
-            msg.append("<a href='").append(url).append("'>Click here to view them</a>");
+            msg.append(EmailLinks.link("Click here to view them", url));
             msg.append("<hr>");
         }
     }

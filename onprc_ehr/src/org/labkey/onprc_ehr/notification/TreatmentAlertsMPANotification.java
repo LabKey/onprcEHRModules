@@ -26,10 +26,12 @@ import org.labkey.api.data.SimpleFilter;
 import org.labkey.api.data.Sort;
 import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.security.User;
+import org.labkey.api.view.ActionURL;
 import org.labkey.api.ehr.notification.AbstractEHRNotification;
 import org.labkey.api.util.PageFlowUtil;
 
@@ -129,10 +131,11 @@ public class TreatmentAlertsMPANotification extends AbstractEHRNotification
         TableSelector ts = new TableSelector(ti, colMap.values(), filter, new Sort("Id/curLocation/area,Id/curLocation/room"));
         ts.setNamedParameters(params);
 
-        String url = getExecuteQueryUrl(c, "study", "treatmentScheduleMPA", null) + "&" + filter.toQueryString("query") + getParameterUrlString(c, params);
+        ActionURL url = getExecuteQueryUrl(c, "study", "treatmentScheduleMPA", null, filter);
+        params.forEach((name, value) -> url.addParameter("query.param." + name, value instanceof Date d ? getDateFormat(c).format(d) : String.valueOf(value)));
         long total = ts.getRowCount();
         if (total == 0) {
-            msg.append("There are no MPA injections scheduled on " + getDateFormat(c).format(maxDate) + " on or before " + _timeFormat.format(maxDate) + ". Treatments could be added after this email was sent, so please <a href='" + url + "'>click here to check online</a> closer to the time.<hr>\n");
+            msg.append("There are no MPA injections scheduled on " + getDateFormat(c).format(maxDate) + " on or before " + _timeFormat.format(maxDate) + ". Treatments could be added after this email was sent, so please " + EmailLinks.link("click here to check online", url) + " closer to the time.<hr>\n");
         }
         else {
             final String completed = "completed";
@@ -165,7 +168,7 @@ public class TreatmentAlertsMPANotification extends AbstractEHRNotification
                 }
             });
             msg.append("<b>Treatments:</b><p>");
-            msg.append("There are " + (totals.get(completed) + totals.get(incomplete)) + " scheduled treatments on or before " + _timeFormat.format(maxDate) + ".  <a href='" + url + "'>Click here to view them</a>.  Of these, " + totals.get(completed) + " have been marked completed.</p>\n");
+            msg.append("There are " + (totals.get(completed) + totals.get(incomplete)) + " scheduled treatments on or before " + _timeFormat.format(maxDate) + ".  " + EmailLinks.link("Click here to view them", url) + ".  Of these, " + totals.get(completed) + " have been marked completed.</p>\n");
 
             ////////////////////////////////////////////////////////////////////////////////////////////////////////////
             //Add code to display report, by Kollil
@@ -267,7 +270,7 @@ public class TreatmentAlertsMPANotification extends AbstractEHRNotification
                 msg.append("<table border=1 style='border-collapse: collapse;'>");
                 for (String area : totalByArea.keySet())
                 {
-                    msg.append("<tr><td><b>" + area + ":</b></td><td><a href='" + url + "&query.Id/curLocation/area~eq=" + area + "'>" + totalByArea.get(area) + "</a></td></tr>\n");
+                    msg.append("<tr><td><b>" + area + ":</b></td><td>" + EmailLinks.link(String.valueOf(totalByArea.get(area)), url.clone().addParameter("query.Id/curLocation/area~eq", area)) + "</td></tr>\n");
                 }
                 msg.append("</table><p>\n");
             }

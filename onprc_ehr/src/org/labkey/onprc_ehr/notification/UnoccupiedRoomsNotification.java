@@ -161,7 +161,6 @@ public class UnoccupiedRoomsNotification extends ColonyAlertsNotification
         final Map<FieldKey, ColumnInfo> colMap = QueryService.get().getColumns(ti, columns);
         TableSelector ts = new TableSelector(ti, colMap.values(), filter, new Sort("building,room"));
 
-        String url = getExecuteQueryUrl(c, "sla", "SLAOccupiedLocations", null) ;
         long total = ts.getRowCount();
 
         if (total == 0)

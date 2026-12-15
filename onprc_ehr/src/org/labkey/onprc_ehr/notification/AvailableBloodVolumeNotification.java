@@ -21,6 +21,7 @@ import org.labkey.api.data.ContainerFilter;
 import org.labkey.api.data.SimpleFilter;
 import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryService;
@@ -104,13 +105,13 @@ public class AvailableBloodVolumeNotification extends ColonyAlertsNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: The available blood volume data from Mathematica is stale (last updated more than 1 hour ago).</b><br>\n");
-            msg.append("<p>View <a href='").append(getExecuteQueryUrl(c, "onprc_ehr", "AvailableBloodVolume", null)).append("'>onprc_ehr.AvailableBloodVolume</a>.</p>\n");
+            msg.append("<p>View ").append(EmailLinks.link("onprc_ehr.AvailableBloodVolume", getExecuteQueryUrl(c, "onprc_ehr", "AvailableBloodVolume", null))).append(".</p>\n");
             msg.append("<br>");
         }
         else
         {
             msg.append("<b>OK:</b> The available blood volume data from Mathematica is current (updated within the last hour).<br>\n");
-            msg.append("<p>View <a href='").append(getExecuteQueryUrl(c, "onprc_ehr", "AvailableBloodVolume", null)).append("'>onprc_ehr.AvailableBloodVolume</a>.</p>\n");
+            msg.append("<p>View ").append(EmailLinks.link("onprc_ehr.AvailableBloodVolume", getExecuteQueryUrl(c, "onprc_ehr", "AvailableBloodVolume", null))).append(".</p>\n");
             msg.append("<br>");
         }
     }

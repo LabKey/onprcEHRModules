@@ -22,6 +22,7 @@ import org.labkey.api.data.Results;
 import org.labkey.api.data.RuntimeSQLException;
 import org.labkey.api.data.SimpleFilter;
 import org.labkey.api.ehr.notification.AbstractEHRNotification;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.ldk.notification.NotificationService;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
@@ -30,7 +31,7 @@ import org.labkey.api.query.QuerySettings;
 import org.labkey.api.query.QueryView;
 import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
-import org.labkey.api.settings.AppProps;
+import org.labkey.api.view.ActionURL;
 import org.springframework.beans.MutablePropertyValues;
 import org.springframework.validation.BindException;
 
@@ -130,7 +131,7 @@ public class LabTestScheduleNotifications extends AbstractEHRNotification
             if (total > 0)
             {
                 msg.append("There are ").append(total).append(" requests.<br>");
-                msg.append("<p><a href='").append(AppProps.getInstance().getBaseServerUrl()).append(AppProps.getInstance().getContextPath()).append("/ehr").append(c.getPath()).append("/dataEntry.view#topTab:Requests&activeReport:ClinpathRequests'>Click here to view them</a><br>\n");
+                msg.append("<p>").append(EmailLinks.link("Click here to view them", getClinpathRequestsUrl(c))).append("<br>\n");
             }
             else
             {
@@ -177,7 +178,7 @@ public class LabTestScheduleNotifications extends AbstractEHRNotification
             if (total > 0)
             {
                 msg.append("WARNING: There are ").append(total).append(" requests that have not been approved or denied yet.<br>");
-                msg.append("<p><a href='").append(AppProps.getInstance().getBaseServerUrl()).append(AppProps.getInstance().getContextPath()).append("/ehr").append(c.getPath()).append("/dataEntry.view#topTab:Requests&activeReport:ClinpathRequests'>Click here to view them</a><br>\n");
+                msg.append("<p>").append(EmailLinks.link("Click here to view them", getClinpathRequestsUrl(c))).append("<br>\n");
             }
             else
             {
@@ -225,7 +226,10 @@ public class LabTestScheduleNotifications extends AbstractEHRNotification
             if (total > 0)
             {
                 msg.append("<b>WARNING: There are ").append(total).append(" requests that were requested for today or earlier, but have not been marked complete.</b><br>");
-                msg.append("<p><a href='").append(getExecuteQueryUrl(c, "study", "Clinpath Runs", null)).append("&query.qcstate/label~neq=Completed&query.date~datelte=").append(getDateFormat(c).format(new Date())).append("'>Click here to view them</a><br>\n");
+                ActionURL url = getExecuteQueryUrl(c, "study", "Clinpath Runs", null);
+                url.addParameter("query.qcstate/label~neq", "Completed");
+                url.addParameter("query.date~datelte", getDateFormat(c).format(new Date()));
+                msg.append("<p>").append(EmailLinks.link("Click here to view them", url)).append("<br>\n");
                 msg.append("<hr>\n");
             }
             else
@@ -241,5 +245,12 @@ public class LabTestScheduleNotifications extends AbstractEHRNotification
         {
             throw new RuntimeException(e);
         }
+    }
+
+    private ActionURL getClinpathRequestsUrl(Container c)
+    {
+        ActionURL url = new ActionURL("ehr", "dataEntry", c);
+        url.setFragment("topTab:Requests&activeReport:ClinpathRequests");
+        return url;
     }
 }

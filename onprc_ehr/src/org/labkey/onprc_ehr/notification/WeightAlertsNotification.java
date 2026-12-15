@@ -28,17 +28,19 @@ import org.labkey.api.data.SimpleFilter;
 import org.labkey.api.data.Sort;
 import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.security.User;
-import org.labkey.api.settings.AppProps;
+import org.labkey.api.view.ActionURL;
 import org.labkey.api.ehr.notification.AbstractEHRNotification;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -128,8 +130,8 @@ public class WeightAlertsNotification extends AbstractEHRNotification
 
         if (!dropDistinctIds.isEmpty())
         {
-            String url = getExecuteQueryUrl(c, "study", "Demographics_NotInMMA", null ) + "&query.calculated_status~eq=Alive&query.Id~in=" + (StringUtils.join(new ArrayList(dropDistinctIds), ";"));
-            sb.insert(0, "<b>WARNING: There are " + dropDistinctIds.size() + " animals that experienced either a large weight loss, or 3 consecutive weight drops.</b>  <a href='" + url + "'>Click here to view this list</a>, or view the data below.<p><hr>");
+            ActionURL url = getNotInMMAUrl(c, dropDistinctIds);
+            sb.insert(0, "<b>WARNING: There are " + dropDistinctIds.size() + " animals that experienced either a large weight loss, or 3 consecutive weight drops.</b>  " + EmailLinks.link("Click here to view this list", url) + ", or view the data below.<p><hr>");
         }
 
         //also weight gains
@@ -138,8 +140,8 @@ public class WeightAlertsNotification extends AbstractEHRNotification
 
         if (!gainDistinctIds.isEmpty())
         {
-            String url = getExecuteQueryUrl(c, "study", "Demographics_NotInMMA", null) + "&query.calculated_status~eq=Alive&query.Id~in=" + (StringUtils.join(new ArrayList(gainDistinctIds), ";"));
-            sb.insert(0, "<b>WARNING: There are " + gainDistinctIds.size() + " animals that experienced large weight gain (>10%).</b>  <a href='" + url + "'>Click here to view this list</a>, or view the data below.<p><hr>");
+            ActionURL url = getNotInMMAUrl(c, gainDistinctIds);
+            sb.insert(0, "<b>WARNING: There are " + gainDistinctIds.size() + " animals that experienced large weight gain (>10%).</b>  " + EmailLinks.link("Click here to view this list", url) + ", or view the data below.<p><hr>");
         }
 
         msg.append(sb);
@@ -251,7 +253,7 @@ public class WeightAlertsNotification extends AbstractEHRNotification
 
         if (!summary.isEmpty())
         {
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Demographics_NotInMMA", null) + "&query.calculated_status~eq=Alive&query.Id~in=" + (StringUtils.join(new ArrayList(distinctAnimals), ";"))+ "'>Click here to view these " + distinctAnimals.size() + " animals</a></p>\n");
+            msg.append("<p>" + EmailLinks.link("Click here to view these " + distinctAnimals.size() + " animals", getNotInMMAUrl(c, distinctAnimals)) + "</p>\n");
 
             msg.append("<table border=1><tr><td>Area</td><td>Room</td><td>Cage</td><td>Id</td><td>Investigators</td><td>Responsible Vet</td><td>Open Problems</td><td>Days Since Last PE</td><td>Weight Dates</td><td>Days Between</td><td>Weight (kg)</td><td>Percent Change</td></tr>");
             for (String area : summary.keySet())
@@ -266,10 +268,8 @@ public class WeightAlertsNotification extends AbstractEHRNotification
                         msg.append("<td>").append(room).append("</td>");
                         msg.append("<td>").append(map.get("cage") == null ? "" : map.get("cage")).append("</td>");
 
-                        msg.append("<td><a href='" + AppProps.getInstance().getBaseServerUrl() + AppProps.getInstance().getContextPath() + "/ehr" + c.getPath());
-                        msg.append("/animalHistory.view?#inputType:singleSubject&showReport:1&subjects:");
-                        msg.append(map.get("Id")).append("'>").append(map.get("Id"));
-                        msg.append("</a></td>");
+                        String id = String.valueOf(map.get("Id"));
+                        msg.append("<td>").append(EmailLinks.link(id, getAnimalHistoryUrl(c, id))).append("</td>");
 
                         msg.append("<td>").append(map.get("investigators") == null ? "" : map.get("investigators")).append("</td>");
                         msg.append("<td>").append(map.get("vets") == null ? "" : map.get("vets")).append("</td>");
@@ -359,9 +359,7 @@ public class WeightAlertsNotification extends AbstractEHRNotification
                     tableMsg.append("<td>").append(getValue(results, "Id/curLocation/room")).append("</td>");
                     tableMsg.append("<td>").append(getValue(results, "Id/curLocation/cage")).append("</td>");
                     String subj = getValue(results, getStudy(c).getSubjectColumnName());
-                    tableMsg.append("<td><a href='" + AppProps.getInstance().getBaseServerUrl() + AppProps.getInstance().getContextPath() + "/ehr" + c.getPath());
-                    tableMsg.append("/animalHistory.view?#inputType:singleSubject&showReport:1&subjects:" + subj + "'>");
-                    tableMsg.append(subj).append("</a></td>");
+                    tableMsg.append("<td>").append(EmailLinks.link(subj, getAnimalHistoryUrl(c, subj))).append("</td>");
 
                     tableMsg.append("<td>").append(getValue(results, "Id/activeAssignments/investigators")).append("</td>");
                     tableMsg.append("<td>").append(getValue(results, "Id/activeAssignments/vets")).append("</td>");
@@ -399,7 +397,7 @@ public class WeightAlertsNotification extends AbstractEHRNotification
 
             tableMsg.append("</table>\n");
 
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Demographics_NotInMMA", null) + "&query.calculated_status~eq=Alive&query.Id~in=" + (StringUtils.join(new ArrayList(animalIds), ";"))+ "'>Click here to view these " + animalIds.size() + " animals</a></p>\n");
+            msg.append("<p>" + EmailLinks.link("Click here to view these " + animalIds.size() + " animals", getNotInMMAUrl(c, animalIds)) + "</p>\n");
             msg.append(tableMsg);
             msg.append("<hr>\n");
 
@@ -461,5 +459,20 @@ public class WeightAlertsNotification extends AbstractEHRNotification
     {
         Date dateVal = rs.getDate(FieldKey.fromString(dateProp));
         return dateVal == null ? "" : getDateFormat(c).format(dateVal);
+    }
+
+    private ActionURL getNotInMMAUrl(Container c, Collection<String> ids)
+    {
+        ActionURL url = getExecuteQueryUrl(c, "study", "Demographics_NotInMMA", null);
+        url.addParameter("query.calculated_status~eq", "Alive");
+        url.addParameter("query.Id~in", StringUtils.join(ids, ";"));
+        return url;
+    }
+
+    private ActionURL getAnimalHistoryUrl(Container c, String id)
+    {
+        ActionURL url = new ActionURL("ehr", "animalHistory", c);
+        url.setFragment("inputType:singleSubject&showReport:1&subjects:" + id);
+        return url;
     }
 }
