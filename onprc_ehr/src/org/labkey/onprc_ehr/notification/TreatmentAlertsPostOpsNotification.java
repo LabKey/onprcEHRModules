@@ -138,8 +138,7 @@ public class TreatmentAlertsPostOpsNotification extends AbstractEHRNotification
         TableSelector ts = new TableSelector(ti, colMap.values(), filter, new Sort("Id/curLocation/area,Id/curLocation/room"));
         ts.setNamedParameters(params);
 
-        ActionURL url = getExecuteQueryUrl(c, "study", "treatmentSchedulePostOps", null, filter);
-        params.forEach((name, value) -> url.addParameter("query.param." + name, value instanceof Date d ? getDateFormat(c).format(d) : String.valueOf(value)));
+        ActionURL url = addQueryParameters(getExecuteQueryUrl(c, "study", "treatmentSchedulePostOps", null, filter), c, params);
         long total = ts.getRowCount();
         if (total == 0)
         {

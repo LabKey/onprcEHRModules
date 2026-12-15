@@ -700,7 +700,7 @@ public class BehaviorNotification extends ColonyAlertsNotification
             for (Map<String, Object> row : rows)
             {
                 ActionURL animalUrl = getParticipantURL(c, (String)row.get("Id"));
-                msg.append("<tr><td>" + EmailLinks.link((String)row.get("Id"), animalUrl) + "</td><td>" + (row.get("animalsInCage1") == null ? "" : row.get("animalsInCage1")) + "</td><td>" + row.get("room1") + "</td><td>" + (row.get("cage1") == null ? "" : row.get("cage1")) + "</td><td>" + row.get("changeType") + "</td><td>" + (row.get("room2") == null ? "" : row.get("room2")) + "</td><td>" + (row.get("cage2") == null ? "" : row.get("cage2")) + "</td><td>" + row.get("pairObservations") + "</td></tr>");
+                msg.append("<tr><td>" + EmailLinks.link((String)row.get("Id"), animalUrl) + "</td><td>" + PageFlowUtil.filter(row.get("animalsInCage1")) + "</td><td>" + PageFlowUtil.filter(row.get("room1")) + "</td><td>" + PageFlowUtil.filter(row.get("cage1")) + "</td><td>" + PageFlowUtil.filter(row.get("changeType")) + "</td><td>" + PageFlowUtil.filter(row.get("room2")) + "</td><td>" + PageFlowUtil.filter(row.get("cage2")) + "</td><td>" + PageFlowUtil.filter(row.get("pairObservations")) + "</td></tr>");
             }
 
             msg.append("</table>");
@@ -730,10 +730,10 @@ public class BehaviorNotification extends ColonyAlertsNotification
         ts.forEach(rs -> {
             String category = rs.getString("category");
             ActionURL url = urlBase.clone().addParameter("query.Id/numPaired/category~eq", category);
-            msg.append("<tr><td>").append(category).append("</td><td>").append(EmailLinks.link(String.valueOf(rs.getInt("totalAnimals")), url)).append("</td><td>");
+            msg.append("<tr><td>").append(PageFlowUtil.filter(category)).append("</td><td>").append(EmailLinks.link(String.valueOf(rs.getInt("totalAnimals")), url)).append("</td><td>");
             if (oldValueMap.has(category))
             {
-                msg.append(oldValueMap.get(category));
+                msg.append(PageFlowUtil.filter(oldValueMap.get(category)));
             }
             msg.append("</td></tr>");
 

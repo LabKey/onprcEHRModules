@@ -127,7 +127,7 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
             for (String area : areaMap.keySet())
             {
                 ActionURL newUrl = url.clone().addParameter("query.Id/curLocation/area~eq", area);
-                msg.append("<tr><td>" + area + ":</td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
+                msg.append("<tr><td>" + PageFlowUtil.filter(area) + ":</td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
             }
             msg.append("</table>");
             msg.append("<br><br>");
@@ -152,7 +152,7 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
             for (String area : areaMap.keySet())
             {
                 ActionURL newUrl = url.clone().addParameter("query.Id/curLocation/area~eq", area);
-                msg.append("<tr><td>" + area + ":</td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
+                msg.append("<tr><td>" + PageFlowUtil.filter(area) + ":</td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
             }
             msg.append("</table>");
             msg.append("<br><br>");
@@ -231,7 +231,7 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
             for (String area : areaMap.keySet())
             {
                 ActionURL newUrl = url.clone().addParameter("query.Id/curLocation/area~eq", area);
-                msg.append("<tr><td>" + area + ":</td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
+                msg.append("<tr><td>" + PageFlowUtil.filter(area) + ":</td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
             }
             msg.append("</table>");
             msg.append("<br><br>");
@@ -254,7 +254,7 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
             for (String area : areaMap.keySet())
             {
                 ActionURL newUrl = url.clone().addParameter("query.Id/curLocation/area~eq", area);
-                msg.append("<tr><td>" + area + ":</td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
+                msg.append("<tr><td>" + PageFlowUtil.filter(area) + ":</td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
             }
             msg.append("</table>");
             msg.append("<br><br>");
@@ -297,7 +297,7 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
             for (String area : areaMap.keySet())
             {
                 ActionURL newUrl = url.clone().addParameter("query.Id/curLocation/area~eq", area);
-                msg.append("<tr><td>" + area + ": </td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
+                msg.append("<tr><td>" + PageFlowUtil.filter(area) + ": </td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
             }
             msg.append("</table>");
             msg.append("<br><br>");

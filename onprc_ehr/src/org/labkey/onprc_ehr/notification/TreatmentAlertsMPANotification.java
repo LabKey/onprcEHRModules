@@ -131,8 +131,7 @@ public class TreatmentAlertsMPANotification extends AbstractEHRNotification
         TableSelector ts = new TableSelector(ti, colMap.values(), filter, new Sort("Id/curLocation/area,Id/curLocation/room"));
         ts.setNamedParameters(params);
 
-        ActionURL url = getExecuteQueryUrl(c, "study", "treatmentScheduleMPA", null, filter);
-        params.forEach((name, value) -> url.addParameter("query.param." + name, value instanceof Date d ? getDateFormat(c).format(d) : String.valueOf(value)));
+        ActionURL url = addQueryParameters(getExecuteQueryUrl(c, "study", "treatmentScheduleMPA", null, filter), c, params);
         long total = ts.getRowCount();
         if (total == 0) {
             msg.append("There are no MPA injections scheduled on " + getDateFormat(c).format(maxDate) + " on or before " + _timeFormat.format(maxDate) + ". Treatments could be added after this email was sent, so please " + EmailLinks.link("click here to check online", url) + " closer to the time.<hr>\n");
@@ -270,7 +269,7 @@ public class TreatmentAlertsMPANotification extends AbstractEHRNotification
                 msg.append("<table border=1 style='border-collapse: collapse;'>");
                 for (String area : totalByArea.keySet())
                 {
-                    msg.append("<tr><td><b>" + area + ":</b></td><td>" + EmailLinks.link(String.valueOf(totalByArea.get(area)), url.clone().addParameter("query.Id/curLocation/area~eq", area)) + "</td></tr>\n");
+                    msg.append("<tr><td><b>" + PageFlowUtil.filter(area) + ":</b></td><td>" + EmailLinks.link(String.valueOf(totalByArea.get(area)), url.clone().addParameter("query.Id/curLocation/area~eq", area)) + "</td></tr>\n");
                 }
                 msg.append("</table><p>\n");
             }

@@ -42,6 +42,7 @@ import org.labkey.api.query.QueryException;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
+import org.labkey.api.util.HtmlString;
 import org.labkey.api.util.PageFlowUtil;
 import org.labkey.api.view.ActionURL;
 import org.labkey.onprc_ehr.ONPRC_EHRManager;
@@ -399,17 +400,11 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
 
             msg.append("<table border=1 style='border-collapse: collapse;'>\n");
             ts.forEach(rs -> {
-                String status = rs.getString("viralStatuses");
-                if (status != null)
-                {
-                    status = status.replaceAll("\\)\n", ")<br>");
-                    status = status.replaceAll("\n", " / ");
-                }
-
+                HtmlString status = formatMultiLineSummary(rs.getString("viralStatuses"));
                 String area = rs.getString("area");
                 String room = rs.getString("room");
                 ActionURL url = getExecuteQueryUrl(c, "study", "demographics", "By Location").addParameter("query.Id/curLocation/room~eq", room);
-                msg.append("<tr><td style='vertical-align:top;'>" + area + "</td><td style='vertical-align:top;'>" + EmailLinks.link(room + ":", url) + "</td><td><a href='" + PageFlowUtil.filter(EmailLinks.absolute(url)) + "'>" + status + "</a></td></tr>\n");
+                msg.append("<tr><td style='vertical-align:top;'>" + PageFlowUtil.filter(area) + "</td><td style='vertical-align:top;'>" + EmailLinks.link(room + ":", url) + "</td><td>" + EmailLinks.link(status, url) + "</td></tr>\n");
             });
             msg.append("</table>\n");
             msg.append("<hr>\n");
@@ -2161,7 +2156,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
             msg.append("<table border=1 style='border-collapse: collapse;'><tr><td>Room</td><td>Total</td></tr>");
             for (String room : roomMap.keySet())
             {
-                msg.append("<tr><td>").append(room).append("</td><td>").append(EmailLinks.link(String.valueOf(roomMap.get(room)), getExecuteQueryUrl(c, "study", "Housing", null).addParameter("query.date~dateeq", "-1d").addParameter("query.room~eq", room))).append("</td></tr>");
+                msg.append("<tr><td>").append(PageFlowUtil.filter(room)).append("</td><td>").append(EmailLinks.link(String.valueOf(roomMap.get(room)), getExecuteQueryUrl(c, "study", "Housing", null).addParameter("query.date~dateeq", "-1d").addParameter("query.room~eq", room))).append("</td></tr>");
             }
             msg.append("</table><br>");
         }
@@ -2382,18 +2377,13 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
             msg.append("<table border=1 style='border-collapse: collapse;'>\n");
             ts.forEach(object -> {
                 ResultsImpl rs = new ResultsImpl(object, columns);
-                String summary = rs.getString(FieldKey.fromString("roomSummary"));
-                if (summary != null)
-                {
-                    summary = summary.replaceAll("\\)\n", ")<br>");
-                    summary = summary.replaceAll("\n", " / ");
-                }
+                HtmlString summary = formatMultiLineSummary(rs.getString(FieldKey.fromString("roomSummary")));
 
                 ActionURL groupUrl = new ActionURL("ehr", "animalGroupDetails", c).addParameter("groupId", rs.getInt("groupId"));
 
                 String group = rs.getString(FieldKey.fromString("groupId/name"));
                 ActionURL url2 = url.clone().addParameter("query.groupId/name~eq", group);
-                msg.append("<tr><td style='vertical-align:top;'>" + EmailLinks.link(group + ":", groupUrl) + "</td><td><a href='" + PageFlowUtil.filter(EmailLinks.absolute(url2)) + "'>" + summary + "</a></td></tr>\n");
+                msg.append("<tr><td style='vertical-align:top;'>" + EmailLinks.link(group + ":", groupUrl) + "</td><td>" + EmailLinks.link(summary, url2) + "</td></tr>\n");
             });
             msg.append("</table>\n");
             msg.append("<hr>\n");
@@ -2611,6 +2601,14 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
             msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Drug Administration", null).addParameter("query.created~dategte", getDateFormat(c).format(cal.getTime())).addParameter("query.code/meaning~containsoneof", "ketamine;telazol").addParameter("query.amount_units~contains", "mg").addParameter("query.qcstate/PublicData~eq", "true").addParameter("query.amount~gt", maxValue))).append("<br>\n");
             msg.append("<hr>\n");
         }
+    }
+
+    // Breaks a newline-separated summary after each parenthesized entry, encoding the text first
+    private static HtmlString formatMultiLineSummary(@Nullable String summary)
+    {
+        if (summary == null)
+            return HtmlString.EMPTY_STRING;
+        return HtmlString.unsafe(PageFlowUtil.filter(summary).replace(")\n", ")<br>").replace("\n", " / "));
     }
 
     protected ActionURL getParticipantURL(Container c, String id)

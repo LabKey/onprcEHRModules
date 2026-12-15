@@ -32,6 +32,7 @@ import org.labkey.api.query.QueryException;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
+import org.labkey.api.util.PageFlowUtil;
 import org.labkey.api.view.ActionURL;
 
 import java.sql.SQLException;
@@ -159,7 +160,7 @@ public class ClinicalAlertsNotification extends ColonyAlertsNotification
                 String groupLocation = rs.getString(FieldKey.fromString("groupId/majorityLocation/majorityLocation"));
                 String category = rs.getString(FieldKey.fromString("category"));
                 ActionURL url2 = url.clone().addParameter("query.groupId/name~eq", groupName).addParameter("query.category~eq", category);
-                msg.append("<tr><td>").append(groupName).append("</td><td>").append(StringUtils.trimToEmpty(groupLocation)).append("</td><td>").append(EmailLinks.link(category, url2)).append("</td><td>").append(rs.getInt("totalIds")).append("</td><td>").append(rs.getInt(FieldKey.fromString("totalIdWithProblems"))).append("</td><td>").append(EmailLinks.link(NumberFormat.getInstance().format(rs.getDouble(FieldKey.fromString("pctWithProblem"))) + "%", url2)).append("</td></tr>");
+                msg.append("<tr><td>").append(PageFlowUtil.filter(groupName)).append("</td><td>").append(PageFlowUtil.filter(StringUtils.trimToEmpty(groupLocation))).append("</td><td>").append(EmailLinks.link(category, url2)).append("</td><td>").append(rs.getInt("totalIds")).append("</td><td>").append(rs.getInt(FieldKey.fromString("totalIdWithProblems"))).append("</td><td>").append(EmailLinks.link(NumberFormat.getInstance().format(rs.getDouble(FieldKey.fromString("pctWithProblem"))) + "%", url2)).append("</td></tr>");
             }
 
             if (idx > 0)

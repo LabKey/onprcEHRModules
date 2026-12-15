@@ -136,8 +136,7 @@ public class TreatmentAlertsPostOpsNotificationThird extends AbstractEHRNotifica
         TableSelector ts = new TableSelector(ti, colMap.values(), filter, new Sort("Id/curLocation/area,Id/curLocation/room"));
         ts.setNamedParameters(params);
 
-        ActionURL url = getExecuteQueryUrl(c, "study", "treatmentSchedulePostOps", null, filter);
-        params.forEach((name, value) -> url.addParameter("query.param." + name, value instanceof Date d ? getDateFormat(c).format(d) : String.valueOf(value)));
+        ActionURL url = addQueryParameters(getExecuteQueryUrl(c, "study", "treatmentSchedulePostOps", null, filter), c, params);
         long total = ts.getRowCount();
         if (total == 0)
         {
@@ -290,7 +289,7 @@ public class TreatmentAlertsPostOpsNotificationThird extends AbstractEHRNotifica
 
                 for (String area : totalByArea.keySet())
                 {
-                    msg.append("<tr><td><b>" + area + ":</b></td><td>" + EmailLinks.link(String.valueOf(totalByArea.get(area)), url.clone().addParameter("query.Id/curLocation/area~eq", area)) + "</td></tr>\n");
+                    msg.append("<tr><td><b>" + PageFlowUtil.filter(area) + ":</b></td><td>" + EmailLinks.link(String.valueOf(totalByArea.get(area)), url.clone().addParameter("query.Id/curLocation/area~eq", area)) + "</td></tr>\n");
                 }
 
                 msg.append("</table><p>\n");

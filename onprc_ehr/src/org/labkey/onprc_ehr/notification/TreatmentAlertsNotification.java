@@ -31,6 +31,7 @@ import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.security.User;
+import org.labkey.api.util.PageFlowUtil;
 import org.labkey.api.view.ActionURL;
 import org.labkey.api.ehr.notification.AbstractEHRNotification;
 
@@ -150,8 +151,7 @@ public class TreatmentAlertsNotification extends AbstractEHRNotification
         TableSelector ts = new TableSelector(ti, colMap.values(), filter, new Sort("Id/curLocation/area,Id/curLocation/room"));
         ts.setNamedParameters(params);
 
-        ActionURL url = getExecuteQueryUrl(c, "study", "treatmentSchedule", null, filter);
-        params.forEach((name, value) -> url.addParameter("query.param." + name, value instanceof Date d ? getDateFormat(c).format(d) : String.valueOf(value)));
+        ActionURL url = addQueryParameters(getExecuteQueryUrl(c, "study", "treatmentSchedule", null, filter), c, params);
         long total = ts.getRowCount();
         if (total == 0)
         {
@@ -204,7 +204,7 @@ public class TreatmentAlertsNotification extends AbstractEHRNotification
 
                 for (String area : totalByArea.keySet())
                 {
-                    msg.append("<tr><td><b>" + area + ":</b></td><td>" + EmailLinks.link(String.valueOf(totalByArea.get(area)), url.clone().addParameter("query.Id/curLocation/area~eq", area)) + "</td></tr>\n");
+                    msg.append("<tr><td><b>" + PageFlowUtil.filter(area) + ":</b></td><td>" + EmailLinks.link(String.valueOf(totalByArea.get(area)), url.clone().addParameter("query.Id/curLocation/area~eq", area)) + "</td></tr>\n");
                 }
 
                 msg.append("</table><p>\n");
