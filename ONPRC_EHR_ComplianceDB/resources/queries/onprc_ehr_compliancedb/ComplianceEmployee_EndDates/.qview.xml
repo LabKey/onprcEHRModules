@@ -11,12 +11,16 @@
                 <property name="columnTitle" value="First Name"/>
             </properties>
         </column>
+        <column name="employeeid/majorudds"/>
+        <column name="employeeid/unit"/>
+        <column name="employeeid/category"/>
         <column name="requirementname"/>
         <column name="date">
             <properties>
                 <property name="columnTitle" value="Completion Date"/>
             </properties>
         </column>
+        <column name="employeeid/startdate"/>
     </columns>
     <sorts>
         <sort column="employeeid/lastName" descending="false"/>
