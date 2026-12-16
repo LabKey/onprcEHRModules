@@ -162,7 +162,7 @@ LEFT JOIN onprc_billing_public.chargeUnitAccounts cu ON (
   cast(cu.endDate AS date) >= cast(p.date as date)
 )
 LEFT JOIN onprc_billing.ogaSynchIR ir
-          on ir.alias = alias.alias
+          on CAST(ir.alias AS VARCHAR) = alias.alias
 
 UNION ALL
 

@@ -146,7 +146,7 @@ FROM onprc_billing.perDiems p
     alias.alias = pm.account
     )
          LEFT JOIN onprc_billing.ogaSynchIR ir
-                   on ir.alias = alias.alias
+                   on CAST(ir.alias AS VARCHAR) = alias.alias
 Where lower(p.id.demographics.species) Not IN ('rabbit','guinea pig')
 UNION ALL
 

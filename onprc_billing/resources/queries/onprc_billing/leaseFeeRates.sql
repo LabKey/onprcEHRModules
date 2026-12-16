@@ -301,7 +301,7 @@ LEFT JOIN onprc_billing_public.projectMultipliers pm ON (
     alias.alias = pm.account
 )
 LEFT JOIN onprc_billing.ogaSynchIR ir
-          on ir.alias = alias.alias
+          on CAST(ir.alias AS VARCHAR) = alias.alias
 
 ) t
 where lower(t.id.demographics.species) Not IN ('rabbit','guinea pig')
