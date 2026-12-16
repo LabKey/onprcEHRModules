@@ -9,13 +9,7 @@
  Flags procedure charges whose billed project was not an active
  assignment for the animal on the charge date.
 
- Notes:
- - assignmentAtTime is a newline-separated list of project display names
-   active on the charge date (release day counts as assigned). Matching
-   is by display name, not project key.
- - Line breaks wrap both sides of the LOCATE so only whole entries match
-   (0492 will not match 04921).
- - Charges with no billed project are kept; project 0492 is excluded.
+
 */
 
 WITH ChargeAssignments AS (
