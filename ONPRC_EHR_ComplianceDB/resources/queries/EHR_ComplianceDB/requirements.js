@@ -59,6 +59,19 @@ function beforeDelete(row, errors){
     }
 }
 
+function afterInsert(row, errors){
+    var queries = ['requirements'], query;
+    var fields = ['requirementname'], fieldName;
+    for (var j=0;j<queries.length;j++){
+        query = queries[j];
+        for (var i=0;i<fields.length;i++){
+            fieldName = fields[i];
+            if (helper.verifyNotUsed('ehr_compliancedb', query, 'requirementname', row[fieldName], 'requirements')){
+                addError(errors, fieldName, 'The training name you entered: ' + row[fieldName] + ' is already defined in Requirements data set');
+            }
+        }
+    }
+}
 function addError(errors, fieldName, msg){
     if (!errors[fieldName])
         errors[fieldName] = [];
