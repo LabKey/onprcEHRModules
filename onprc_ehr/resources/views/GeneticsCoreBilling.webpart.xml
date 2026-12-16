@@ -1,0 +1,7 @@
+<!--Kollil: Genetics core billing webpart-->
+<webpart xmlns="http://labkey.org/data/xml/webpart" title="Genetics Core Billing">
+    <view name="GeneticsCoreBilling"/>
+    <locations>
+        <location name="body"/>
+    </locations>
+</webpart>
