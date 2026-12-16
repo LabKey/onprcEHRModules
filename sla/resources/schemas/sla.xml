@@ -257,6 +257,9 @@
             <column columnName="firstname">
                 <columnTitle>First Name</columnTitle>
             </column>
+            <column columnName="FullName">
+                <columnTitle>Full Name</columnTitle>
+            </column>
             <column columnName="initials" />
             <column columnName="phone" />
             <column columnName="email" />
@@ -510,6 +513,73 @@
             <column columnName="dateofTransfer">
                 <columnTitle>Date moved to SLA pending orders</columnTitle>
             </column>
+            <column columnName="createdby" />
+            <column columnName="created" />
+            <column columnName="modifiedby" />
+            <column columnName="modified" />
+        </columns>
+    </table>
+
+    <table tableName="ProjectAndRequestor" tableDbType="TABLE" useColumnOrder="true">
+        <tableTitle>Center Project And Requestor</tableTitle>
+
+        <auditLogging>DETAILED</auditLogging>
+        <importUrl></importUrl>
+        <insertUrl></insertUrl>
+        <updateUrl></updateUrl>
+        <deleteUrl></deleteUrl>
+        <pkColumnName>rowid</pkColumnName>
+
+        <columns>
+            <column columnName="rowid">
+                <columnTitle>Row Id</columnTitle>
+                <isAutoInc>true</isAutoInc>
+                <isHidden>true</isHidden>
+                <shownInInsertView>false</shownInInsertView>
+                <shownInUpdateView>false</shownInUpdateView>
+                <isUserEditable>false</isUserEditable>
+            </column>
+
+            <!-- Center Project dropdown from EHR -->
+            <column columnName="project">
+                <columnTitle>Project</columnTitle>
+                <description>Select project</description>
+                <fk>
+                    <fkDbSchema>ehr</fkDbSchema>
+                    <fkTable>project</fkTable>
+                    <fkColumnName>project</fkColumnName>
+                    <fkDisplayColumnName>name</fkDisplayColumnName>
+                </fk>
+            </column>
+
+            <!-- PI dropdown from EHR -->
+            <column columnName="investigator">
+                <columnTitle>PI</columnTitle>
+                <fk>
+                    <fkDbSchema>onprc_ehr</fkDbSchema>
+                    <fkTable>investigators</fkTable>
+                    <fkColumnName>rowid</fkColumnName>
+                    <fkDisplayColumnName>lastname</fkDisplayColumnName>
+                </fk>
+            </column>
+
+            <!-- Requestor dropdown -->
+            <column columnName="requestor">
+                <columnTitle>Requestor</columnTitle>
+                <fk>
+                    <fkDbSchema>sla</fkDbSchema>
+                    <fkTable>Requestors</fkTable>
+                    <fkColumnName>rowid</fkColumnName>
+                    <fkDisplayColumnName>FullName</fkDisplayColumnName>
+                </fk>
+            </column>
+
+            <column columnName="dateDisabled">
+                <columnTitle>Disable Date</columnTitle>
+                <formatString>MM/dd/yyyy</formatString>
+            </column>
+
+            <column columnName="container" />
             <column columnName="createdby" />
             <column columnName="created" />
             <column columnName="modifiedby" />
