@@ -84,4 +84,4 @@ LEFT JOIN onprc_billing_public.projectMultipliers pm ON (
     (CAST(mc.date AS DATE) <= pm.enddateCoalesced OR pm.enddate IS NULL) AND
     alias.alias = pm.account)
 LEFT JOIN onprc_billing.ogaSynchIR ir
-          on ir.alias = alias.alias
+          on CAST(ir.alias AS VARCHAR) = alias.alias
