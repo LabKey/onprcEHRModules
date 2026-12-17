@@ -27,14 +27,14 @@ import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
 import org.labkey.api.ehr.EHRService;
 import org.labkey.api.ldk.notification.AbstractNotification;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.module.Module;
-import org.labkey.api.query.DetailsURL;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.security.User;
 import org.labkey.api.security.permissions.ReadPermission;
-import org.labkey.api.settings.AppProps;
 import org.labkey.api.util.PageFlowUtil;
+import org.labkey.api.view.ActionURL;
 import org.labkey.onprc_ssu.ONPRC_SSUSchema;
 
 import java.sql.ResultSet;
@@ -134,7 +134,7 @@ public class SSU_Notification extends AbstractNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " procedures with a date prior to: " + getDateTimeFormat(ehrContainer).format(date) + " that have not been finalized, excluding those under review.  This may indicate inproper dates in those surgeries, or cancelled surgeries that should be removed.</b><br>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(ehrContainer, "study", "encounters", "Surgeries", filter) + "'>Click here to view them</a><br>\n");
+            msg.append("<p>" + EmailLinks.link("Click here to view them", getExecuteQueryUrl(ehrContainer, "study", "encounters", "Surgeries", filter)) + "<br>\n");
             msg.append("<hr>\n");
         }
     }
@@ -186,7 +186,7 @@ public class SSU_Notification extends AbstractNotification
             if (countList.getFirst() > 0)
             {
                 msg.append("<b>WARNING: There are " + countList.getFirst() + " surgeries in the past 48H that lack an open surgery case, excluding procedures with no followup days.</b><br>");
-                msg.append("<p><a href='" + getExecuteQueryUrl(ehrContainer, "study", "encounters", "Surgeries", filter) + "'>Click here to view them</a><br>\n");
+                msg.append("<p>" + EmailLinks.link("Click here to view them", getExecuteQueryUrl(ehrContainer, "study", "encounters", "Surgeries", filter)) + "<br>\n");
                 msg.append("<hr>\n");
             }
         }
@@ -244,12 +244,10 @@ public class SSU_Notification extends AbstractNotification
                         return;
                     }
 
-                    DetailsURL url = DetailsURL.fromString("/ehr/participantView.view", ehrContainer);
-                    String ret = AppProps.getInstance().getBaseServerUrl() + url.getActionURL().toString();
-                    ret += "participantId=" + rs.getString(FieldKey.fromString("Id"));
+                    ActionURL url = new ActionURL("ehr", "participantView", ehrContainer).addParameter("participantId", rs.getString(FieldKey.fromString("Id")));
 
                     rows.append("<tr>");
-                    rows.append("<td><a href='" + ret + "'>").append(safeAppend(rs, "Id", "No Id")).append("</a></td>");
+                    rows.append("<td>").append(EmailLinks.link(safeAppend(rs, "Id", "No Id"), url)).append("</td>");
                     String formattedDate = rs.getObject(FieldKey.fromString("date")) == null ? "No Date" : getDateFormat(ehrContainer).format(rs.getDate(FieldKey.fromString("date")));
                     rows.append("<td>").append(formattedDate).append("</td>");
                     rows.append("<td>").append(safeAppend(rs, "procedureid/name", "No Procedure")).append("</td>");
@@ -290,7 +288,7 @@ public class SSU_Notification extends AbstractNotification
         if (count > 0)
         {
             msg.append("<b>" + count + " surgeries have been performed today, as of " + _timeFormat.format(new Date()) + ".</b><br>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(ehrContainer, "study", "encounters", "Surgeries", filter) + "'>Click here to view them</a><br>\n");
+            msg.append("<p>" + EmailLinks.link("Click here to view them", getExecuteQueryUrl(ehrContainer, "study", "encounters", "Surgeries", filter)) + "<br>\n");
             msg.append("<hr>\n");
         }
         else
@@ -345,7 +343,7 @@ public class SSU_Notification extends AbstractNotification
         if (count > 0)
         {
             msg.append("<b>" + count + " surgeries are scheduled for tomorrow.</b><br>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, ONPRC_SSUSchema.NAME, ONPRC_SSUSchema.TABLE_SCHEDULE, null, filter) + "'>Click here to view them</a><br>\n");
+            msg.append("<p>" + EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, ONPRC_SSUSchema.NAME, ONPRC_SSUSchema.TABLE_SCHEDULE, null, filter)) + "<br>\n");
             msg.append("<hr>\n");
         }
         else
@@ -389,12 +387,10 @@ public class SSU_Notification extends AbstractNotification
                 {
                     Results rs = new ResultsImpl(object, cols);
 
-                    DetailsURL url = DetailsURL.fromString("/ehr/participantView.view", ehrContainer);
-                    String ret = AppProps.getInstance().getBaseServerUrl() + url.getActionURL().toString();
-                    ret += "participantId=" + rs.getString(FieldKey.fromString("Id"));
+                    ActionURL url = new ActionURL("ehr", "participantView", ehrContainer).addParameter("participantId", rs.getString(FieldKey.fromString("Id")));
 
                     msg.append("<tr>");
-                    msg.append("<td><a href='" + ret + "'>").append(safeAppend(rs, "Id", "No Id")).append("</a></td>");
+                    msg.append("<td>").append(EmailLinks.link(safeAppend(rs, "Id", "No Id"), url)).append("</td>");
                     String formattedDate = rs.getObject(FieldKey.fromString("date")) == null ? "No Date" : getDateFormat(c).format(rs.getDate(FieldKey.fromString("date")));
                     msg.append("<td>").append(formattedDate).append("</td>");
                     msg.append("<td>").append(safeAppend(rs, "procedureid/name", "No Procedure")).append("</td>");

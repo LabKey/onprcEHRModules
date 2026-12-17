@@ -34,16 +34,17 @@ import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
 import org.labkey.api.ehr.EHRService;
 import org.labkey.api.ehr.notification.AbstractEHRNotification;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.module.Module;
-import org.labkey.api.query.DetailsURL;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryDefinition;
 import org.labkey.api.query.QueryException;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
-import org.labkey.api.settings.AppProps;
+import org.labkey.api.util.HtmlString;
 import org.labkey.api.util.PageFlowUtil;
+import org.labkey.api.view.ActionURL;
 import org.labkey.onprc_ehr.ONPRC_EHRManager;
 
 import java.sql.ResultSet;
@@ -210,7 +211,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " animals assigned to more than 1 center resource.  This will cause problems for lease fees and per diems.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "demographics", null) + "&" + filter.toQueryString("query") + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "demographics", null, filter))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -235,7 +236,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         {
             //Changed the num of days by Kollil in Aug, 2026. Refer to tkt #15129
             msg.append("<b>WARNING: There are " + count + " flags for assignment aliases/candidates that have been active for more than 180 days.  This may indicate these flags should be ended.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "flags", null) + "&" + filter.toQueryString("query") + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "flags", null, filter))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -250,7 +251,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " animals which are flagged as " + ONPRC_EHRManager.AUC_RESERVED + " or " + ONPRC_EHRManager.PENDING_ASSIGNMENT + ", yet they are actively assigned to another project.  This may indicate the assignment candidate flags need to be removed.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "demographics", "By Location") + "&" + filter.toQueryString("query") + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "demographics", "By Location", filter))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -265,7 +266,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " animals which are flagged as " + ONPRC_EHRManager.PENDING_SOCIAL_GROUP + ", yet they are actively assigned to an animal group.  This may indicate the assignment candidate flags need to be removed.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "demographics", "By Location") + "&" + filter.toQueryString("query") + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "demographics", "By Location", filter))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -281,7 +282,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
             msg.append("<b>WARNING: The following cages have animals, but do not have known dimensions:</b><br>\n");
             ts.forEach(rs -> msg.append(rs.getString("room") + "/" + rs.getString("cage") + "<br>\n"));
 
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "ehr", "missingCages", null) + "'>Click here to view the problem cages</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view the problem cages", getExecuteQueryUrl(c, "ehr", "missingCages", null))).append("</p>\n");
             msg.append("<hr>\n");
         }
 
@@ -291,7 +292,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
             msg.append("<b>WARNING: The following cages do have have their row/column specified:</b><br>\n");
             ts2.forEach(rs -> msg.append(rs.getString("cage") + "<br>\n"));
 
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "ehr", "cagesMissingColumn", null) + "'>Click here to view the problem cages</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view the problem cages", getExecuteQueryUrl(c, "ehr", "cagesMissingColumn", null))).append("</p>\n");
             msg.append("<hr>\n");
         }
     }
@@ -308,7 +309,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
             msg.append("<b>WARNING: The following rooms report a negative number for available cages.  This probably means there is a problem in the cage divider configuration, or an animal is listed as being housed in the higher-numbered cage of a joined pair:</b><br>\n");
             ts.forEach(rs -> msg.append(rs.getString("room") + "<br>\n"));
 
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "ehr_lookups", "roomUtilization", null) + "&query.CagesEmpty~lt=0'>Click here to view the problem rooms</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view the problem rooms", getExecuteQueryUrl(c, "ehr_lookups", "roomUtilization", null).addParameter("query.CagesEmpty~lt", "0"))).append("</p>\n");
             msg.append("<hr>\n");
         }
     }
@@ -342,7 +343,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         //Get num of rows
         if (count > 0) {
             msg.append("<b> WARNING: There are " + count + " mismatches of observed and genetic dam data requiring review.</b>");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "study", "ParentageDamMismatch", null) + "&query.containerFilterName=AllFolders'> Click here to view them in a grid</a>\n");
+            msg.append(EmailLinks.link(" Click here to view them in a grid", getExecuteQueryUrl(c, "study", "ParentageDamMismatch", null).addParameter("query.containerFilterName", "AllFolders"))).append("\n");
 
             //Display the report in the email
             Set<FieldKey> columns = new HashSet<>();
@@ -361,8 +362,8 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
 
             ts2.forEach(object -> {
                 Results rs = new ResultsImpl(object, colMap);
-                String url = getParticipantURL(c, rs.getString("Id"));
-                msg.append("<tr><td><b> <a href='" + url + "'>" + PageFlowUtil.filter(rs.getString("Id")) + "</a> </b></td>\n");
+                ActionURL url = getParticipantURL(c, rs.getString("Id"));
+                msg.append("<tr><td><b> " + EmailLinks.link(rs.getString("Id"), url) + " </b></td>\n");
                 msg.append("<td>" + PageFlowUtil.filter(rs.getString("area")) + "</td>");
                 msg.append("<td>" + PageFlowUtil.filter(rs.getString("geneticdam")) + "</td>");
                 msg.append("<td>" + PageFlowUtil.filter(rs.getString("observeddam")) + "</td>");
@@ -395,21 +396,15 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
             //commenting out this line,
             //msg.append("<b>WARNING: The following " + count + " room(s) have animals with mixed viral statuses, excluding ABSL2+,Sequester/Containment, and ABSL3 rooms:</b><p></p>\n");
             msg.append("<b>WARNING: The following " + count + " room(s) have animals with mixed viral statuses.</b><p></p>\n");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "study", "housingMixedViralStatus", null) + "&query.distinctStatuses~gt=1'>Click here to view this list</a><p/>\n");
+            msg.append(EmailLinks.link("Click here to view this list", getExecuteQueryUrl(c, "study", "housingMixedViralStatus", null).addParameter("query.distinctStatuses~gt", "1"))).append("<p/>\n");
 
             msg.append("<table border=1 style='border-collapse: collapse;'>\n");
             ts.forEach(rs -> {
-                String status = rs.getString("viralStatuses");
-                if (status != null)
-                {
-                    status = status.replaceAll("\\)\n", ")<br>");
-                    status = status.replaceAll("\n", " / ");
-                }
-
+                HtmlString status = formatMultiLineSummary(rs.getString("viralStatuses"));
                 String area = rs.getString("area");
                 String room = rs.getString("room");
-                String url = getExecuteQueryUrl(c, "study", "demographics", "By Location") + "&query.Id/curLocation/room~eq=" + room;
-                msg.append("<tr><td style='vertical-align:top;'>" + area + "</td><td style='vertical-align:top;'><a href='" + url + "'>" + room + ":</a></td><td><a href='" + url + "'>" + status + "</a></td></tr>\n");
+                ActionURL url = getExecuteQueryUrl(c, "study", "demographics", "By Location").addParameter("query.Id/curLocation/room~eq", room);
+                msg.append("<tr><td style='vertical-align:top;'>" + PageFlowUtil.filter(area) + "</td><td style='vertical-align:top;'>" + EmailLinks.link(room + ":", url) + "</td><td>" + EmailLinks.link(status, url) + "</td></tr>\n");
             });
             msg.append("</table>\n");
             msg.append("<hr>\n");
@@ -466,7 +461,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
             msg.append("<b>WARNING: The following rooms have animals, but do not have a record in the rooms table:</b><br>\n");
             ts.forEach(rs -> msg.append(rs.getString("room") + "<br>\n"));
 
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "ehr", "missingRooms", null) + "'>Click here to view the problem rooms</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view the problem rooms", getExecuteQueryUrl(c, "ehr", "missingRooms", null))).append("</p>\n");
             msg.append("<hr>\n");
         }
     }
@@ -501,7 +496,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
                 msg.append("<br>\n");
             });
 
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Demographics", null) + "&query.calculated_status~eq=Alive&query.Id/MostRecentWeight/MostRecentWeightDate~isblank'>Click here to view these animals</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view these animals", getExecuteQueryUrl(c, "study", "Demographics", null).addParameter("query.calculated_status~eq", "Alive").addParameter("query.Id/MostRecentWeight/MostRecentWeightDate~isblank", ""))).append("</p>\n");
             msg.append("<hr>\n");
         }
     }
@@ -515,7 +510,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " animals with multiple active housing records:</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "housingProblems", null) + "'>Click here to view these animals</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view these animals", getExecuteQueryUrl(c, "study", "housingProblems", null))).append("</p>\n");
         }
     }
 
@@ -537,7 +532,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
 
             ts.forEach(rs -> msg.append(rs.getString(getStudy(c).getSubjectColumnName()) + "<br>\n"));
 
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Housing", null) + "&query.enddate~isblank&query.Id/Dataset/Demographics/calculated_status~neqornull=Alive'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Housing", null).addParameter("query.enddate~isblank", "").addParameter("query.Id/Dataset/Demographics/calculated_status~neqornull", "Alive"))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -560,7 +555,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
 
             ts.forEach(rs -> msg.append(rs.getString(getStudy(c).getSubjectColumnName()) + "<br>\n"));
 
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Demographics", null) + "&query.Id/curLocation/room/room~isblank&query.Id/Dataset/Demographics/calculated_status~eq=Alive'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Demographics", null).addParameter("query.Id/curLocation/room/room~isblank", "").addParameter("query.Id/Dataset/Demographics/calculated_status~eq", "Alive"))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -578,7 +573,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
 
             ts.forEach(rs -> msg.append(rs.getString(getStudy(c).getSubjectColumnName()) + "<br>\n"));
 
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Demographics", null, filter) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Demographics", null, filter))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -595,7 +590,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " living animals without any active assignments:</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Demographics", null) + "&query.Id/activeAssignments/numActiveAssignments~eq=0&query.Id/Demographics/calculated_status~eq=Alive'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Demographics", null).addParameter("query.Id/activeAssignments/numActiveAssignments~eq", "0").addParameter("query.Id/Demographics/calculated_status~eq", "Alive"))).append("<br>\n\n");
         }
     }
 
@@ -609,7 +604,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " active assignments for animals not currently at the center.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Assignment", null) + "&query.isActive~eq=true&query.Id/Dataset/Demographics/calculated_status~neqornull=Alive'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Assignment", null).addParameter("query.isActive~eq", "true").addParameter("query.Id/Dataset/Demographics/calculated_status~neqornull", "Alive"))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -623,7 +618,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " active cases or cases under review for animals not currently at the center.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Cases", null) + "&query.isActive~eq=true&query.Id/Dataset/Demographics/calculated_status~neqornull=Alive'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Cases", null).addParameter("query.isActive~eq", "true").addParameter("query.Id/Dataset/Demographics/calculated_status~neqornull", "Alive"))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -641,7 +636,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " infants born within the last " + duration + " days that are not assigned to the same group as their dam on the date of birth.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "animalGroupInfantsNotAssigned", null) + "&query.matchesDamGroup~eq=false&query.birth~dategte=-" + duration + "d'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "animalGroupInfantsNotAssigned", null).addParameter("query.matchesDamGroup~eq", "false").addParameter("query.birth~dategte", "-" + duration + "d"))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -658,7 +653,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " birth records within the last " + duration + " days that list a room, but the housing record does not match this.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "birthHousingDiscrepancies", null, filter) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "birthHousingDiscrepancies", null, filter))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -681,7 +676,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " infants born within the last " + duration + " days that do not have the same SPF status as their dam.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "infantSPFStatusDiscrepancies", null, filter) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "infantSPFStatusDiscrepancies", null, filter))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -698,7 +693,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " active assignments to a project without a valid protocol.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Assignment", null) + "&query.isActive~eq=true&query.project/protocol~isblank'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Assignment", null).addParameter("query.isActive~eq", "true").addParameter("query.project/protocol~isblank", ""))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -712,7 +707,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " projects with active assignments that list an end date.  This is either an error in that project, or indicates these monkeys should be reassigned.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "ehr", "project", null, filter) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "ehr", "project", null, filter))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -736,7 +731,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " active projects associated with an expired IACUC protocol.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "ehr", "project", null, filter) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "ehr", "project", null, filter))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -748,7 +743,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " animals double assigned to the same project.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "duplicateAssignments", null) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "duplicateAssignments", null))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -760,7 +755,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " animals with multiple active cases of the same category. One of the duplicates should be closed or set for review</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "duplicateCases", null) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "duplicateCases", null))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -777,7 +772,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " IACUC protocols with approve dates listed more than 7 days in the future.</b><br>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "ehr", "protocol", null) + "&query.approve~dategte=%2B7d'>Click here to view them</a>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "ehr", "protocol", null).addParameter("query.approve~dategte", "+7d"))).append("\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -799,7 +794,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>ALERT: There are " + count + " assignments with a projected release date for tomorrow.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Assignment", null) + "&query.projectedRelease~dateeq=" + getDateFormat(c).format(cal.getTime()) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Assignment", null).addParameter("query.projectedRelease~dateeq", getDateFormat(c).format(cal.getTime())))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -817,7 +812,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>ALERT: There are " + count + " assignments with a projected release date for today or earlier that have not already been ended.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Assignment", null) + "&query.projectedRelease~datelte=" + getDateFormat(c).format(date) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Assignment", null).addParameter("query.projectedRelease~datelte", getDateFormat(c).format(date)))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -849,7 +844,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " protocols with active assignments set to expire within the next 30 days.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "ehr", "protocol", null) + "&query.daysUntilRenewal~lte=30&query.activeAnimals/totalActiveAnimals~gt=0'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "ehr", "protocol", null).addParameter("query.daysUntilRenewal~lte", "30").addParameter("query.activeAnimals/totalActiveAnimals~gt", "0"))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -866,7 +861,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " death records without a corresponding demographics record.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Deaths", null) + "&query.Id/Dataset/Demographics/Id~isblank&query.notAtCenter~neqornull=true'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Deaths", null).addParameter("query.Id/Dataset/Demographics/Id~isblank", "").addParameter("query.notAtCenter~neqornull", "true"))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -883,7 +878,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " finalized birth records without a corresponding demographics record.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Birth", null) + "&query.Id/Dataset/Demographics/Id~isblank'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Birth", null).addParameter("query.Id/Dataset/Demographics/Id~isblank", ""))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -895,7 +890,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " parentage records where the parent is younger than the offspring.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "parentsYoungerThanOffspring", null) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "parentsYoungerThanOffspring", null))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
 
@@ -904,7 +899,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " parentage records listed with the wrong gender or species.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "parentsWrongGenderOrSpecies", null) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "parentsWrongGenderOrSpecies", null))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -943,12 +938,13 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
             msg.append("<tr><td>Id</td><td>Status</td><td>Birth Date</td><td>Remarks</td><td>Gender</td><td>Species</td><td>Geographic Origin</td></tr>");
             ts.forEach(object -> {
                 Results rs = new ResultsImpl(object, cols);
-                String url = getExecuteQueryUrl(c, "study", "demographics", null);
-                url = url.replaceAll("executeQuery.view", "updateQuery.view");
-                url = url.replaceAll("/query-", "/ehr-");
+                ActionURL url = new ActionURL("ehr", "updateQuery", c)
+                        .addParameter("schemaName", "study")
+                        .addParameter("query.queryName", "demographics")
+                        .addParameter("query.Id~eq", rs.getString("Id"));
 
                 msg.append("<tr>");
-                msg.append("<td><a href=\"" + url + "&query.Id~eq=" + rs.getString("Id") + "\">" + rs.getString("Id") + "</a></td>");
+                msg.append("<td>").append(EmailLinks.link(rs.getString("Id"), url)).append("</td>");
                 msg.append("<td>" + (rs.getString(FieldKey.fromString("Id/demographics/calculated_status")) == null ? "Unknown" : rs.getString(FieldKey.fromString("Id/demographics/calculated_status"))) + "</td>");
 
              //Added: 2-20-2020  R.Blasa
@@ -986,7 +982,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " protocols that will expire within the next 14 days.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "ehr", "protocol", null) + "&query.daysUntilRenewal~lte=14'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "ehr", "protocol", null).addParameter("query.daysUntilRenewal~lte", "14"))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -1003,7 +999,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         {
             msg.append("<b>Pregnant NHPs whose gestation time is past 30 days:</b><br>\n");
             msg.append("There are " + count + " pregnant animals 30 days past the gestation period.<br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "pregnancyGestationOverdue", null) + "&query.thirty_days_pastGestation_date~datelte="+ getDateTimeFormat(c).format(new Date()) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "pregnancyGestationOverdue", null).addParameter("query.thirty_days_pastGestation_date~datelte", getDateTimeFormat(c).format(new Date())))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
         else
@@ -1031,7 +1027,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0) {
             msg.append("<b>Monkeys needing pregnancy checks:</b><br>\n");
             msg.append("There are " + count + " monkey(s) need pregnancy checks.<br>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "pregnancyChecks", null) + "&query.containerFilterName=AllFolders'>Click here to view the list of monkeys,</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view the list of monkeys,", getExecuteQueryUrl(c, "study", "pregnancyChecks", null).addParameter("query.containerFilterName", "AllFolders"))).append("</p>\n");
             msg.append("<hr>");
         }
         else {
@@ -1054,7 +1050,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " DCM action items.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Notes_WithLocation", null) + "&query.actiondate~dateeq="+ getDateFormat(c).format(new Date()) + "&query.category~eq=Notes Pertaining to DAR'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Notes_WithLocation", null).addParameter("query.actiondate~dateeq", getDateFormat(c).format(new Date())).addParameter("query.category~eq", "Notes Pertaining to DAR"))).append("<br>\n\n");
             msg.append("</p><br><hr>");
         }
         else
@@ -1078,7 +1074,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count1 > 0)
         {
             msg.append("<b>There are " + count1 + " DCM notes entries added yesterday where \"Category = Notes pertaining to DAR\". </b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Notes_WithLocation", null) + "&query.date~dateeq="+ formatted + "&query.category~eq=Notes Pertaining to DAR'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Notes_WithLocation", null).addParameter("query.date~dateeq", formatted).addParameter("query.category~eq", "Notes Pertaining to DAR"))).append("<br>\n\n");
             msg.append("</p><br><hr>\n\n");
         }
         else
@@ -1094,7 +1090,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count2 > 0)
         {
             msg.append("<b>There are " + count2 + " flags added yesterday. </b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Flags_WithLocation", null) + "&query.date~dateeq="+ formatted + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Flags_WithLocation", null).addParameter("query.date~dateeq", formatted))).append("<br>\n\n");
             msg.append("</p><hr>");
         }
         else
@@ -1115,7 +1111,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " BSU action items.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "notes", null) + "&query.actiondate~dateeq="+ getDateTimeFormat(c).format(new Date()) + "&query.category~eq=BSU Notes'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "notes", null).addParameter("query.actiondate~dateeq", getDateTimeFormat(c).format(new Date())).addParameter("query.category~eq", "BSU Notes"))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
         else
@@ -1152,7 +1148,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         //Get num of rows
         if (count > 0) {
             msg.append("<b>" + count + " Fast treatment(s) scheduled for today:</b>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "TreatmentSchedulePostOpFasts", null) + "&query.containerFilterName=AllFolders'>Click here to view the fast treatments in PRIME</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view the fast treatments in PRIME", getExecuteQueryUrl(c, "study", "TreatmentSchedulePostOpFasts", null).addParameter("query.containerFilterName", "AllFolders"))).append("</p>\n");
             msg.append("<hr>");
         }
         else {
@@ -1190,10 +1186,10 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
 
             ts2.forEach(object -> {
                 Results rs = new ResultsImpl(object, colMap);
-                String url = getParticipantURL(c, rs.getString("Id"));
+                ActionURL url = getParticipantURL(c, rs.getString("Id"));
 
                 msg.append("<tr bgcolor = " + '"' + "#FFFACD" + '"' + ">");
-                msg.append("<td><b> <a href='" + url + "'>" + PageFlowUtil.filter(rs.getString("Id")) + "</a> </b></td>\n");
+                msg.append("<td><b> " + EmailLinks.link(rs.getString("Id"), url) + " </b></td>\n");
                 msg.append("<td>" + PageFlowUtil.filter(rs.getString("location")) + "</td>");
                 msg.append("<td>" + PageFlowUtil.filter(rs.getString("date")) + "</td>");
                 msg.append("<td>" + PageFlowUtil.filter(rs.getString("enddate")) + "</td>");
@@ -1241,7 +1237,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         //Daily events count
         if (count > 0) {
             msg.append("<b>" + count + " PMIC event(s) scheduled for today:</b>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "extscheduler", "PMIC_Scheduler_Daily", null) + "&query.containerFilterName=AllFolders'>Click here to view the events in PRIME</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view the events in PRIME", getExecuteQueryUrl(c, "extscheduler", "PMIC_Scheduler_Daily", null).addParameter("query.containerFilterName", "AllFolders"))).append("</p>\n");
             msg.append("<hr>");
         }
         else {
@@ -1252,7 +1248,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         //Weekly events count
         if (count1 > 0) {
             msg.append("<b>" + count1 + " PMIC event(s) scheduled this week:</b>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "extscheduler", "PMIC_Scheduler_Weekly", null) + "&query.containerFilterName=AllFolders'>Click here to view the events in PRIME</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view the events in PRIME", getExecuteQueryUrl(c, "extscheduler", "PMIC_Scheduler_Weekly", null).addParameter("query.containerFilterName", "AllFolders"))).append("</p>\n");
             msg.append("<hr>");
         }
         else {
@@ -1355,7 +1351,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>" + count + " PMIC procedures found.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "PMIC_ServicesRequestAlert", null) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "PMIC_ServicesRequestAlert", null))).append("<br>\n\n");
             msg.append("</p><br><hr>");
         }
         else
@@ -1385,7 +1381,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0) {//procedures count
             msg.append("<br><b>The following procedures were performed with missing USDA pain categories:</b><br><br>");
             msg.append("<b>" + count + " procedure(s) found:</b>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "onprc_ehr", "Procedures_Missing_PainLevels", null) + "'>Click here to view the procedures in PRIME</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view the procedures in PRIME", getExecuteQueryUrl(c, "onprc_ehr", "Procedures_Missing_PainLevels", null))).append("</p>\n");
             msg.append("<hr>");
         }
 
@@ -1417,8 +1413,6 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
                 public void exec(ResultSet object) throws SQLException
                 {
                     Results rs = new ResultsImpl(object, colMap);
-                    String url = getParticipantURL(c, rs.getString("Id"));
-
                     msg.append("<td>" + PageFlowUtil.filter(rs.getString("Id")) + "</td>");
                     msg.append("<td>" + PageFlowUtil.filter(rs.getString("project")) + "</td>");
                     msg.append("<td>" + PageFlowUtil.filter(rs.getString("date")) + "</td>");
@@ -1451,7 +1445,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0) {//procedures count
             msg.append("<br><b>Procedures created with no USDA pain categories:</b><br><br>");
             msg.append("<b>" + count + " procedure(s) found:</b>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "onprc_ehr", "NewProcedures_missing_PainLevels", null) + "'>Click here to view the procedures in PRIME</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view the procedures in PRIME", getExecuteQueryUrl(c, "onprc_ehr", "NewProcedures_missing_PainLevels", null))).append("</p>\n");
             msg.append("<hr>");
         }
 
@@ -1513,7 +1507,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0) {//transfers count
             msg.append("<br><b>Housing Transfers:</b><br><br>");
             msg.append("<b>" + count + " animal transfers were found in last 24 hours:</b>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "onprc_ehr", "housing_transfers", null) + "'>Click here to view the transfers in PRIME</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view the transfers in PRIME", getExecuteQueryUrl(c, "onprc_ehr", "housing_transfers", null))).append("</p>\n");
             msg.append("<hr>");
         }
         if (count == 0) {
@@ -1558,7 +1552,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
 
             ts2.forEach(object -> {
                 Results rs = new ResultsImpl(object, colMap);
-                String url = getParticipantURL(c, rs.getString("Id"));
+                ActionURL url = getParticipantURL(c, rs.getString("Id"));
                 int animal_count = rs.getInt("TotalAnimals");
 
                 if (animal_count == 0)
@@ -1566,15 +1560,15 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
                     msg.append("<tr bgcolor = " + '"' + "#FFFF00" + '"' + ">");
                     if (rs.getString("ActiveClinicalTreatment") != null && rs.getString("ActiveDiets") == null)
                     {  //High light with blue color if there are any active treatments
-                        msg.append("<td style= " + '"' + "background-color:#00FFFF" + '"' + "> <a href='" + url + "'>" + PageFlowUtil.filter(rs.getString("Id")) + "</a></td>\n");
+                        msg.append("<td style= " + '"' + "background-color:#00FFFF" + '"' + "> " + EmailLinks.link(rs.getString("Id"), url) + "</td>\n");
                     }
                     else if (rs.getString("ActiveClinicalTreatment") != null && rs.getString("ActiveDiets") != null)
                     { //High light with orange color if there are any diets within treatments
-                        msg.append("<td style= " + '"' + "background-color:#FFA500" + '"' + "> <a href='" + url + "'>" + PageFlowUtil.filter(rs.getString("Id")) + "</a></td>\n");
+                        msg.append("<td style= " + '"' + "background-color:#FFA500" + '"' + "> " + EmailLinks.link(rs.getString("Id"), url) + "</td>\n");
                     }
                     else
                     {
-                        msg.append("<td> <a href='" + url + "'>" + PageFlowUtil.filter(rs.getString("Id")) + "</a></td>\n");
+                        msg.append("<td> " + EmailLinks.link(rs.getString("Id"), url) + "</td>\n");
                     }
                     msg.append("<td>" + PageFlowUtil.filter(rs.getString("InDate")) + "</td>");
                     msg.append("<td>" + PageFlowUtil.filter(rs.getString("Building")) + "</td>");
@@ -1592,15 +1586,15 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
                 { //animal moving into non-empty room
                     if (rs.getString("ActiveClinicalTreatment") != null && rs.getString("ActiveDiets") == null)
                     {  //High light with blue color if there are any active treatments
-                        msg.append("<td style= " + '"' + "background-color:#00FFFF" + '"' + "> <a href='" + url + "'>" + PageFlowUtil.filter(rs.getString("Id")) + "</a></td>\n");
+                        msg.append("<td style= " + '"' + "background-color:#00FFFF" + '"' + "> " + EmailLinks.link(rs.getString("Id"), url) + "</td>\n");
                     }
                     else if (rs.getString("ActiveClinicalTreatment") != null && rs.getString("ActiveDiets") != null)
                     { //High light with orange color if there are any diets within treatments
-                        msg.append("<td style= " + '"' + "background-color:#FFA500" + '"' + "> <a href='" + url + "'>" + PageFlowUtil.filter(rs.getString("Id")) + "</a></td>\n");
+                        msg.append("<td style= " + '"' + "background-color:#FFA500" + '"' + "> " + EmailLinks.link(rs.getString("Id"), url) + "</td>\n");
                     }
                     else
                     {
-                        msg.append("<td> <a href='" + url + "'>" + PageFlowUtil.filter(rs.getString("Id")) + "</a></td>\n");
+                        msg.append("<td> " + EmailLinks.link(rs.getString("Id"), url) + "</td>\n");
                     }
                     msg.append("<td>" + PageFlowUtil.filter(rs.getString("InDate")) + "</td>");
                     msg.append("<td>" + PageFlowUtil.filter(rs.getString("Building")) + "</td>");
@@ -1644,7 +1638,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
             //Display the report link on the notification page
             msg.append("<br><b>Soon Expiring Long-Term Clinical Meds:</b><br><br>");
             msg.append("<b>" + count + " soon to be expiring long-term clinical meds were found:</b>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "onprc_ehr", "SoonExpiringLongTermMeds", null) + "'>Click here to view the meds</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view the meds", getExecuteQueryUrl(c, "onprc_ehr", "SoonExpiringLongTermMeds", null))).append("</p>\n");
             msg.append("<hr>");
 
             //Display the report in the email
@@ -1675,9 +1669,9 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
 
             ts2.forEach(object -> {
                 Results rs = new ResultsImpl(object, colMap);
-                String url = getParticipantURL(c, rs.getString("Id"));
+                ActionURL url = getParticipantURL(c, rs.getString("Id"));
 
-                msg.append("<td> <a href='" + url + "'>" + PageFlowUtil.filter(rs.getString("Id")) + "</a></td>\n");
+                msg.append("<td> " + EmailLinks.link(rs.getString("Id"), url) + "</td>\n");
                 msg.append("<td>" + PageFlowUtil.filter(rs.getString("date")) + "</td>");
                 msg.append("<td>" + PageFlowUtil.filter(rs.getString("enddate")) + "</td>");
                 msg.append("<td>" + PageFlowUtil.filter(rs.getString("AssignedVet")) + "</td>");
@@ -1710,7 +1704,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " protocols that have exceeded the allowable animal limit, based on the data in the system.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "ehr", "animalUsage", null) + "&query.totalRemaining~lt=0&query.isActive~eq=true'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "ehr", "animalUsage", null).addParameter("query.totalRemaining~lt", "0").addParameter("query.isActive~eq", "true"))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -1729,7 +1723,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " assignments to active IACUC Protocols within the past 3 years that do not match known allowable animal counts (for example, animals assigned prior to the start or end of the dates listed, or cynos assigned to a project only approved for rhesus).</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "ehr", "assignmentsNotAllowed", null) + "&query.project/protocol/enddateCoalesced~dategte=-0d&query.date~dategte=-3y'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "ehr", "assignmentsNotAllowed", null).addParameter("query.project/protocol/enddateCoalesced~dategte", "-0d").addParameter("query.date~dategte", "-3y"))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -1743,7 +1737,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " Birth Id(s) found with mismatched initial locations.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "BirthInitialHousingMismatch", null) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "BirthInitialHousingMismatch", null))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
         // Changed: 2/4/2022, by Kolli. Tkt #7928. Commented out this part of the code so it doesn't send the alert if there are no discrepancies.
@@ -1764,7 +1758,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (totalProject > 0 || totalProtocol > 0)
         {
             msg.append("<b>WARNING: There are " + Math.max(totalProject, totalProtocol) + " IACUC Protocols or Center Projects that list allowable animal groups that overlap or conflict.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "ehr", "protocolGroupsOverlapping", null) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "ehr", "protocolGroupsOverlapping", null))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -1777,7 +1771,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " animals where the demographics table value for geographic origin conflicts with genetic ancestry.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "geographicOriginConflicts", null) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "geographicOriginConflicts", null))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -1798,7 +1792,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (total > 0)
         {
             msg.append("<b>WARNING: There are " + total + " animals that are dead, but do not have a weight within the previous 7 days:</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "validateFinalWeights", null) + "&query.death~dategte=-90d'>Click here to view them</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "validateFinalWeights", null).addParameter("query.death~dategte", "-90d"))).append("</p>\n");
             msg.append("<hr>\n");
         }
     }
@@ -1823,7 +1817,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
 
                 msg.append("<br>\n");
             });
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Demographics", null) + "&query.gender/meaning~in=;Unknown&query.calculated_status~eq=Alive&query.Id/age/ageInDays~gte=30'>Click here to view these animals</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view these animals", getExecuteQueryUrl(c, "study", "Demographics", null).addParameter("query.gender/meaning~in", ";Unknown").addParameter("query.calculated_status~eq", "Alive").addParameter("query.Id/age/ageInDays~gte", "30"))).append("</p>\n");
             msg.append("<hr>\n");
         }
     }
@@ -1841,7 +1835,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
             msg.append("<b>WARNING: The following birth records were entered in the last 90 days, but are missing a gender:</b><br>\n");
             ts.forEach(rs -> msg.append(rs.getString(getStudy(c).getSubjectColumnName()) + " (" + getDateFormat(c).format(rs.getDate("date"))+ ")" + "<br>\n"));
 
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Birth", null) + "&query.gender~isblank=&query.date~dategte=-90d'>Click here to view these animals</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view these animals", getExecuteQueryUrl(c, "study", "Birth", null).addParameter("query.gender~isblank", "").addParameter("query.date~dategte", "-90d"))).append("</p>\n");
             msg.append("<hr>\n");
         }
     }
@@ -1874,7 +1868,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (total > 0)
         {
             msg.append("<b>WARNING: There are ").append(total).append(" housing records since ").append(getDateFormat(c).format(cal.getTime())).append(" that do not have a contiguous previous or next record.</b><br>\n");
-            msg.append("<p><a href='").append(getExecuteQueryUrl(c, "study", "HousingCheck", null)).append("&query.param.MINDATE=").append(getDateFormat(c).format(cal.getTime())).append("'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "HousingCheck", null).addParameter("query.param.MINDATE", getDateFormat(c).format(cal.getTime())))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -1891,7 +1885,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " unresolved problems for animals not currently at the center.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Problem List", null) + "&query.isActive~eq=true&query.Id/Dataset/Demographics/calculated_status~neqornull=Alive'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Problem List", null).addParameter("query.isActive~eq", "true").addParameter("query.Id/Dataset/Demographics/calculated_status~neqornull", "Alive"))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -1908,7 +1902,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " active treatments for animals not currently at the center.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Treatment Orders", null) + "&query.isActive~eq=true&query.Id/Dataset/Demographics/calculated_status~neqornull=Alive'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Treatment Orders", null).addParameter("query.isActive~eq", "true").addParameter("query.Id/Dataset/Demographics/calculated_status~neqornull", "Alive"))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -1982,7 +1976,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
                 }
             }
 
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "ehr_lookups", "cageReview", "Problem Cages") + "&query.param.RequirementSet=" + requirementSet + "'>Click here to view these cages</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view these cages", getExecuteQueryUrl(c, "ehr_lookups", "cageReview", "Problem Cages").addParameter("query.param.RequirementSet", requirementSet))).append("</p>\n");
             msg.append("<hr>\n");
         }
         else if (notifyOnNone)
@@ -2000,13 +1994,13 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " animals housed in cages that should not be available, based on the cage/divider configuration.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "housedInUnavailableCages", null) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "housedInUnavailableCages", null))).append("<br>\n\n");
             msg.append("<br>");
 
             final Set<String> locations = new TreeSet<>();
             ts.forEach(object -> {
-                String url = AppProps.getInstance().getBaseServerUrl() + AppProps.getInstance().getContextPath() + "/ehr" + c.getPath() + "/cageDetails.view?room=" + object.getString("room");
-                locations.add("<a href='" + url + "'>" + object.getString("room") + " / " + object.getString("cage") + (object.getString("expectedCage") == null ? ".  No record of this cage" : ".  Expected cage: " + object.getString("expectedCage")) + "</a>");
+                ActionURL url = new ActionURL("ehr", "cageDetails", c).addParameter("room", object.getString("room"));
+                locations.add(EmailLinks.link(object.getString("room") + " / " + object.getString("cage") + (object.getString("expectedCage") == null ? ".  No record of this cage" : ".  Expected cage: " + object.getString("expectedCage")), url).toString());
             });
 
             msg.append(StringUtils.join(locations, "<br>"));
@@ -2023,7 +2017,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " active flags for animals not currently at the center.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Flags", null) + "&query.isActive~eq=true&query.Id/Dataset/Demographics/calculated_status~neqornull=Alive'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Flags", null).addParameter("query.isActive~eq", "true").addParameter("query.Id/Dataset/Demographics/calculated_status~neqornull", "Alive"))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -2037,7 +2031,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " active notes for animals not currently at the center.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Notes", null) + "&query.isActive~eq=true&query.Id/Dataset/Demographics/calculated_status~neqornull=Alive'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Notes", null).addParameter("query.isActive~eq", "true").addParameter("query.Id/Dataset/Demographics/calculated_status~neqornull", "Alive"))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -2051,7 +2045,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " animals assigned to groups, where the animal is not currently housed at the center.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "animal_group_members", null) + "&query.isActive~eq=true&query.Id/Dataset/Demographics/calculated_status~neqornull=Alive'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "animal_group_members", null).addParameter("query.isActive~eq", "true").addParameter("query.Id/Dataset/Demographics/calculated_status~neqornull", "Alive"))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -2158,11 +2152,11 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
             }
 
             String formatted = getDateFormat(c).format(cal.getTime());
-            msg.append("The following transfers took place on " + formatted + ".  <a href='" + (getExecuteQueryUrl(c, "study", "Housing", null) + "&query.date~dateeq=" + formatted) + "'>click here to view them</a><br>");
+            msg.append("The following transfers took place on ").append(formatted).append(".  ").append(EmailLinks.link("click here to view them", getExecuteQueryUrl(c, "study", "Housing", null).addParameter("query.date~dateeq", formatted))).append("<br>");
             msg.append("<table border=1 style='border-collapse: collapse;'><tr><td>Room</td><td>Total</td></tr>");
             for (String room : roomMap.keySet())
             {
-                msg.append("<tr><td>").append(room).append("</td><td>").append("<a href='" + (getExecuteQueryUrl(c, "study", "Housing", null) + "&query.date~dateeq=-1d&query.room~eq=" + room) + "'>" + roomMap.get(room) + "</a>").append("</td></tr>");
+                msg.append("<tr><td>").append(PageFlowUtil.filter(room)).append("</td><td>").append(EmailLinks.link(String.valueOf(roomMap.get(room)), getExecuteQueryUrl(c, "study", "Housing", null).addParameter("query.date~dateeq", "-1d").addParameter("query.room~eq", room))).append("</td></tr>");
             }
             msg.append("</table><br>");
         }
@@ -2210,8 +2204,8 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
                 text.append(": ").append(DecimalFormat.getNumberInstance().format(amount)).append(" mL overdrawn on ").append(getDateFormat(c).format(rs.getDate(FieldKey.fromString("date"))));
 
                 //String url = getParticipantURL(c, rs.getString(getStudy(c).getSubjectColumnName()));
-                String url = getExecuteQueryUrl(c, "study", "Blood Draws", "With Blood Volume") + "&query.Id~eq=" + rs.getString(getStudy(c).getSubjectColumnName());
-                lines.add("<a href='" + url + "'>" + text + "</a><br>\n");
+                ActionURL url = getExecuteQueryUrl(c, "study", "Blood Draws", "With Blood Volume").addParameter("query.Id~eq", rs.getString(getStudy(c).getSubjectColumnName()));
+                lines.add(EmailLinks.link(text.toString(), url) + "<br>\n");
             });
 
             //simple way to enforce uniqueness
@@ -2242,7 +2236,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " " + label + " requests scheduled today or in the future where the animal is not assigned to the project.</b><br>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", queryName, "Requests", filter) + "'>Click here to view them</a><br>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", queryName, "Requests", filter))).append("<br>\n");
             msg.append("<hr>\n");
         }
     }
@@ -2273,8 +2267,12 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
 
             for (String chargeType : counts.keySet())
             {
-                String otherFilter = "&query.chargetype~" + (chargeType == "Not Assigned" ? "isblank" : "eq=" + chargeType);
-                msg.append(chargeType + ": ").append("<a href='" + getExecuteQueryUrl(c, "study", queryName, "Requests", filter) + otherFilter + "'>" + counts.get(chargeType) + " </a><br>\n");
+                ActionURL url = getExecuteQueryUrl(c, "study", queryName, "Requests", filter);
+                if ("Not Assigned".equals(chargeType))
+                    url.addParameter("query.chargetype~isblank", "");
+                else
+                    url.addParameter("query.chargetype~eq", chargeType);
+                msg.append(chargeType).append(": ").append(EmailLinks.link(counts.get(chargeType) + " ", url)).append("<br>\n");
             }
 
             msg.append("<hr>\n");
@@ -2323,7 +2321,12 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
             for (String chargeType : summary.keySet())
             {
                 msg.append(chargeType + ": ");
-                msg.append("<a href='" + getExecuteQueryUrl(c, "study", queryName, "Requests", filter) + (NOT_ASSIGNED.equals(chargeType) ? "&query.chargetype~isblank" : "&query.chargetype~eq=" + chargeType) + "'>" + summary.get(chargeType) + "</a><br>\n");
+                ActionURL url = getExecuteQueryUrl(c, "study", queryName, "Requests", filter);
+                if (NOT_ASSIGNED.equals(chargeType))
+                    url.addParameter("query.chargetype~isblank", "");
+                else
+                    url.addParameter("query.chargetype~eq", chargeType);
+                msg.append(EmailLinks.link(String.valueOf(summary.get(chargeType)), url)).append("<br>\n");
             }
         }
 
@@ -2344,7 +2347,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " current or scheduled blood draws for animals not currently at the center.</b><br>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "blood", null) + "&query.date~dategte=" + getDateFormat(c).format(new Date()) + "&query.Id/DataSet/Demographics/calculated_status~neqornull=Alive'>Click here to view them</a><br>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "blood", null).addParameter("query.date~dategte", getDateFormat(c).format(new Date())).addParameter("query.Id/DataSet/Demographics/calculated_status~neqornull", "Alive"))).append("<br>\n");
             msg.append("<hr>\n");
         }
     }
@@ -2368,26 +2371,19 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " animal groups with members located in more than 1 room, excluding hospital rooms.  This is not always an error, but may indicate that group designations need to be updated for some of the animals.</b><br>");
-            final String url = getExecuteQueryUrl(c, "study", "animalGroupLocationSummary", null) + "&query.totalRooms~gt=1";
-            msg.append("<p><a href='" + url + "'>Click here to view them</a><br><br>\n");
+            final ActionURL url = getExecuteQueryUrl(c, "study", "animalGroupLocationSummary", null).addParameter("query.totalRooms~gt", "1");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", url)).append("<br><br>\n");
 
             msg.append("<table border=1 style='border-collapse: collapse;'>\n");
             ts.forEach(object -> {
                 ResultsImpl rs = new ResultsImpl(object, columns);
-                String summary = rs.getString(FieldKey.fromString("roomSummary"));
-                if (summary != null)
-                {
-                    summary = summary.replaceAll("\\)\n", ")<br>");
-                    summary = summary.replaceAll("\n", " / ");
-                }
+                HtmlString summary = formatMultiLineSummary(rs.getString(FieldKey.fromString("roomSummary")));
 
-                DetailsURL groupUrl = DetailsURL.fromString("ehr/animalGroupDetails.view?", c);
-                String groupUrlString = AppProps.getInstance().getBaseServerUrl() + "/onprc_ehr/onprc/" + groupUrl;
-                groupUrlString += "groupId=" + rs.getInt("groupId");
+                ActionURL groupUrl = new ActionURL("ehr", "animalGroupDetails", c).addParameter("groupId", rs.getInt("groupId"));
 
                 String group = rs.getString(FieldKey.fromString("groupId/name"));
-                String url2 = url + "&query.groupId/name~eq=" + group;
-                msg.append("<tr><td style='vertical-align:top;'><a href='" + groupUrlString + "'>" + group + ":</a></td><td><a href='" + url2 + "'>" + summary + "</a></td></tr>\n");
+                ActionURL url2 = url.clone().addParameter("query.groupId/name~eq", group);
+                msg.append("<tr><td style='vertical-align:top;'>" + EmailLinks.link(group + ":", groupUrl) + "</td><td>" + EmailLinks.link(summary, url2) + "</td></tr>\n");
             });
             msg.append("</table>\n");
             msg.append("<hr>\n");
@@ -2405,7 +2401,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " animals with duplicate active flags from the same category.</b><br>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "flagDuplicates", null) + "'>Click here to view them</a><br>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "flagDuplicates", null))).append("<br>\n");
             msg.append("<hr>\n");
         }
     }
@@ -2431,7 +2427,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
 
         if (count > 0) {
             msg.append("<b>WARNING: There are " + count + " new birth(s) found in last 7 days.</b><br>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "onprc_ehr", "NewBirthTasks", null) + "'>Click here to view them</a></p>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "onprc_ehr", "NewBirthTasks", null))).append("</p>\n");
             msg.append("<hr>");
         }
 
@@ -2449,7 +2445,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>ALERT: " + count + " new animal(s) found with the flag, \"NHPR NOTE: BCG Vaccinated\" added yesterday.</b><br>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "BCGVaccinatedFlags", null) + "'>Click here to view them</a><br>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "BCGVaccinatedFlags", null))).append("<br>\n");
             msg.append("<hr>\n");
         }
     }
@@ -2465,7 +2461,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " animals actively assigned to multiple animal groups.</b><br>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "animalGroupMemberDuplicates", null) + "'>Click here to view them</a><br>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "animalGroupMemberDuplicates", null))).append("<br>\n");
             msg.append("<hr>\n");
         }
     }
@@ -2500,7 +2496,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (level != null)
         {
             msg.append("<b>" + level + ": There are " + count + " animals single-assigned to U42 (" + U42 + ") that are housed in cage locations, excluding the hospital area.</b><br>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Demographics", "By Location") + "&query.Id/curLocation/room/housingType/value~eq=Cage Location&query.Id/curLocation/area~neqornull=Hospital&query.Id/activeAssignments/projects~eq=" + U42 + "'>Click here to view them</a><br>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Demographics", "By Location").addParameter("query.Id/curLocation/room/housingType/value~eq", "Cage Location").addParameter("query.Id/curLocation/area~neqornull", "Hospital").addParameter("query.Id/activeAssignments/projects~eq", U42))).append("<br>\n");
             msg.append("<hr>\n");
         }
     }
@@ -2555,8 +2551,8 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
                 if (cage != null)
                     location += " " + cage;
 
-                String url = getParticipantURL(c, subjectId);
-                msg.append("<a href='" + url + "'>" + subjectId + " (" + location + ")</a><br>\n");
+                ActionURL url = getParticipantURL(c, subjectId);
+                msg.append(EmailLinks.link(subjectId + " (" + location + ")", url) + "<br>\n");
             });
             msg.append("<hr>\n");
         }
@@ -2585,7 +2581,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " drug entries since " + getDateFormat(c).format(cal.getTime()) + " for ketamine or telazol using mgs listing an amount less than " + minValue +"</b><br>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Drug Administration", null) + "&query.created~dategte=" + getDateFormat(c).format(cal.getTime()) + "&query.code/meaning~containsoneof=ketamine;telazol&query.amount_units~contains=mg&query.qcstate/PublicData~eq=true&query.amount~lt=" + minValue + "'>Click here to view them</a><br>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Drug Administration", null).addParameter("query.created~dategte", getDateFormat(c).format(cal.getTime())).addParameter("query.code/meaning~containsoneof", "ketamine;telazol").addParameter("query.amount_units~contains", "mg").addParameter("query.qcstate/PublicData~eq", "true").addParameter("query.amount~lt", minValue))).append("<br>\n");
             msg.append("<hr>\n");
         }
 
@@ -2602,14 +2598,22 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count2 > 0)
         {
             msg.append("<b>WARNING: There are " + count2 + " drug entries since " + getDateFormat(c).format(cal.getTime()) + " for ketamine or telazol using mgs listing an amount greater than " + maxValue + "</b><br>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Drug Administration", null) + "&query.created~dategte=" + getDateFormat(c).format(cal.getTime()) + "&query.code/meaning~containsoneof=ketamine;telazol&query.amount_units~contains=mg&query.qcstate/PublicData~eq=true&query.amount~gt=" + maxValue + "'>Click here to view them</a><br>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "Drug Administration", null).addParameter("query.created~dategte", getDateFormat(c).format(cal.getTime())).addParameter("query.code/meaning~containsoneof", "ketamine;telazol").addParameter("query.amount_units~contains", "mg").addParameter("query.qcstate/PublicData~eq", "true").addParameter("query.amount~gt", maxValue))).append("<br>\n");
             msg.append("<hr>\n");
         }
     }
 
-    protected String getParticipantURL(Container c, String id)
+    // Breaks a newline-separated summary after each parenthesized entry, encoding the text first
+    private static HtmlString formatMultiLineSummary(@Nullable String summary)
     {
-        return AppProps.getInstance().getBaseServerUrl() + AppProps.getInstance().getContextPath() + "/ehr" + c.getPath() + "/participantView.view?participantId=" + id;
+        if (summary == null)
+            return HtmlString.EMPTY_STRING;
+        return HtmlString.unsafe(PageFlowUtil.filter(summary).replace(")\n", ")<br>").replace("\n", " / "));
+    }
+
+    protected ActionURL getParticipantURL(Container c, String id)
+    {
+        return new ActionURL("ehr", "participantView", c).addParameter("participantId", id);
     }
 
     protected void offspringWithMother(final Container c, User u, final StringBuilder msg, int limit)
@@ -2621,7 +2625,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " offspring over " + limit + " days old that are still in cage with their mother</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "offspringWithMother", null) + "&query.room/housingType/value~eq=Cage Location&query.ageInDays~gte=" + limit + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "offspringWithMother", null).addParameter("query.room/housingType/value~eq", "Cage Location").addParameter("query.ageInDays~gte", limit))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -2639,7 +2643,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " assignment records ended since " + getDateFormat(c).format(cal.getTime()) + " that lack a release condition.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "assignment", null, filter) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "assignment", null, filter))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -2725,7 +2729,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>There are " + count + " notes ending today.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "notes", null, filter) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "notes", null, filter))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
 
@@ -2745,7 +2749,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count2 > 0)
         {
             msg.append("<b>There are " + count2 + " notes with an action date of today.</b><br>\n");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "notes", null, filter2) + "'>Click here to view them</a><br>\n\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "notes", null, filter2))).append("<br>\n\n");
             msg.append("<hr>\n\n");
         }
     }
@@ -2763,7 +2767,7 @@ public class ColonyAlertsNotification extends AbstractEHRNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " animals in a room marked as hospital that do not have an open clinical case</b><br>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "demographics", "By Location", filter) + "'>Click here to view them</a><br>\n");
+            msg.append("<p>").append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "demographics", "By Location", filter))).append("<br>\n");
             msg.append("<hr>\n");
         }
     }

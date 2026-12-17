@@ -20,6 +20,7 @@ import org.labkey.api.data.ContainerFilter;
 import org.labkey.api.data.Sort;
 import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryService;
@@ -33,6 +34,7 @@ import java.util.HashSet;
 import java.util.Date;
 import java.util.Map;
 import java.util.Set;
+import org.labkey.api.view.ActionURL;
 
 /**
  * User: bimber
@@ -113,7 +115,7 @@ public class AdminNotifications extends ColonyAlertsNotification
         {
             //Display the report link on the notification page
             msg.append("<br>" + count + " treatment order(s) found with missing end dates. ");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "onprc_ehr", "MedsEndDateAlert", null) + "'>Click here to view the Medications/Diets in a grid view</a>\n");
+            msg.append(EmailLinks.link("Click here to view the Medications/Diets in a grid view", getExecuteQueryUrl(c, "onprc_ehr", "MedsEndDateAlert", null)) + "\n");
             msg.append("<hr>");
 
             //Display the report in the email
@@ -149,9 +151,9 @@ public class AdminNotifications extends ColonyAlertsNotification
 
             ts2.forEach(object -> {
                 Results rs = new ResultsImpl(object, colMap);
-                String url = getParticipantURL(c, rs.getString("Id"));
+                ActionURL url = getParticipantURL(c, rs.getString("Id"));
 
-                msg.append("<td style='border: 1px solid black;'><b> <a href='" + url + "'>" + PageFlowUtil.filter(rs.getString("Id")) + "</a> </b></td>\n");
+                msg.append("<td style='border: 1px solid black;'><b> " + EmailLinks.link(rs.getString("Id"), url) + " </b></td>\n");
                 msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("date")) + "</td>");
                 msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("enddate")) + "</td>");
                 msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("frequency")) + "</td>");

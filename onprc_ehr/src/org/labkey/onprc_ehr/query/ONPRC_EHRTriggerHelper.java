@@ -45,6 +45,7 @@ import org.labkey.api.ehr.EHRService;
 import org.labkey.api.ehr.demographics.AnimalRecord;
 import org.labkey.api.exp.api.StorageProvisioner;
 import org.labkey.api.exp.property.Domain;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.ldk.notification.NotificationService;
 import org.labkey.api.module.ModuleLoader;
 import org.labkey.api.query.BatchValidationException;
@@ -60,13 +61,13 @@ import org.labkey.api.security.SecurityManager;
 import org.labkey.api.security.User;
 import org.labkey.api.security.UserManager;
 import org.labkey.api.security.UserPrincipal;
-import org.labkey.api.settings.AppProps;
 import org.labkey.api.study.DatasetTable;
 import org.labkey.api.util.GUID;
 import org.labkey.api.util.MailHelper;
 import org.labkey.api.util.PageFlowUtil;
 import org.labkey.api.util.Pair;
 import org.labkey.api.util.logging.LogHelper;
+import org.labkey.api.view.ActionURL;
 import org.labkey.onprc_ehr.ONPRC_EHRManager;
 import org.labkey.onprc_ehr.ONPRC_EHRModule;
 import org.labkey.onprc_ehr.ONPRC_EHRSchema;
@@ -2217,8 +2218,9 @@ public class ONPRC_EHRTriggerHelper
                         html.append(id + "<p> ");
 
                         //Provide url link to allow users to view Menses report
-                        html.append("<a href='" + AppProps.getInstance().getBaseServerUrl() + "/ehr/ONPRC/EHR/animalHistory.view#subjects:" + id + "&inputType:singleSubject&showReport:1&activeReport:menses" + "'>");
-                        html.append("Click here to view Menses Report</a>.  <p>");
+                        ActionURL url = new ActionURL("ehr", "animalHistory", getContainer());
+                        url.setFragment("subjects:" + id + "&inputType:singleSubject&showReport:1&activeReport:menses");
+                        html.append(EmailLinks.link("Click here to view Menses Report", url)).append(".  <p>");
                         sendMessage(subject, html.toString(), recipients);
                     }
                     break;
@@ -2267,9 +2269,7 @@ public class ONPRC_EHRTriggerHelper
                 {
                     html.append("<b>Recently Updated Underutilized Animals:</b><p>");
                     html.append(id + "<p> ");
-                    html.append("<a href='" + AppProps.getInstance().getBaseServerUrl() + "/ONPRC/EHR/ehr-participantView.view?participantId=" + id + "&activeReport:activeFlags#subjects:" + id + "&inputType:singleSubject&showReport:1&activeReport:activeFlags" + "'>");
-
-                    html.append("Click here to view this animal's Active Flag's history</a>.  <p>");
+                    html.append(EmailLinks.link("Click here to view this animal's Active Flag's history", getActiveFlagsUrl(id))).append(".  <p>");
 
                 }
                 //Cull Animals code 909
@@ -2277,20 +2277,25 @@ public class ONPRC_EHRTriggerHelper
                 {
                     html.append("<b>Recently Updated Cull Animals:</b><p>");
                     html.append(id + "<p> ");
-                    html.append("<a href='" + AppProps.getInstance().getBaseServerUrl() + "/ONPRC/EHR/ehr-participantView.view?participantId=" + id + "&activeReport:activeFlags#subjects:" + id + "&inputType:singleSubject&showReport:1&activeReport:activeFlags" + "'>");
-
-                    html.append("Click here to view this animal's Active Flag's history</a>.  <p>");
+                    html.append(EmailLinks.link("Click here to view this animal's Active Flag's history", getActiveFlagsUrl(id))).append(".  <p>");
 
                 }
 
                 //Provide url link to allow users to edit Cull listings
-                html.append("<a href='" + AppProps.getInstance().getBaseServerUrl() + "/ONPRC/EHR/project-begin.view?pageId=Frequency%20Used%20Reports" + "'>");
-                html.append("Click here to view and Edit Cull/Underutilzed Report</a>.  <p>");
+                ActionURL url = new ActionURL("project", "begin", getContainer()).addParameter("pageId", "Frequency Used Reports");
+                html.append(EmailLinks.link("Click here to view and Edit Cull/Underutilzed Report", url)).append(".  <p>");
                 sendMessage(subject, html.toString(), recipients);
                 break;
             }
         }
 
+    }
+
+    private ActionURL getActiveFlagsUrl(String id)
+    {
+        ActionURL url = new ActionURL("ehr", "participantView", getContainer()).addParameter("participantId", id);
+        url.setFragment("subjects:" + id + "&inputType:singleSubject&showReport:1&activeReport:activeFlags");
+        return url;
     }
 
     //Added 4-27-2016 Blasa

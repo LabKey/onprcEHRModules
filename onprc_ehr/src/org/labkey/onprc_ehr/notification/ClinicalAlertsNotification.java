@@ -24,6 +24,7 @@ import org.labkey.api.data.SimpleFilter;
 import org.labkey.api.data.Sort;
 import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryDefinition;
@@ -31,6 +32,8 @@ import org.labkey.api.query.QueryException;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
+import org.labkey.api.util.PageFlowUtil;
+import org.labkey.api.view.ActionURL;
 
 import java.sql.SQLException;
 import java.text.NumberFormat;
@@ -138,11 +141,16 @@ public class ClinicalAlertsNotification extends ColonyAlertsNotification
             int idx = 0;
             while (rs.next())
             {
-                String url = getExecuteQueryUrl(c, "study", "animalGroupProblemSummary", null) + " &query.param.StartDate=" + getDateFormat(c).format(cal.getTime()) + "&query.param.EndDate=" + getDateFormat(c).format(new Date()) + "&query.pctWithProblem~gte=10&query.category~doesnotcontain=Routine&query.category~doesnotcontain=Other";
+                ActionURL url = getExecuteQueryUrl(c, "study", "animalGroupProblemSummary", null);
+                url.addParameter("query.param.StartDate", getDateFormat(c).format(cal.getTime()));
+                url.addParameter("query.param.EndDate", getDateFormat(c).format(new Date()));
+                url.addParameter("query.pctWithProblem~gte", "10");
+                url.addParameter("query.category~doesnotcontain", "Routine");
+                url.addParameter("query.category~doesnotcontain", "Other");
                 if (idx == 0)
                 {
                     msg.append("<b>WARNING: The following animal groups have a high incidence of clinical problems (>").append(threshold).append("% of animals) in the past ").append(interval).append(" days:</b><br>\n");
-                    msg.append("<p><a href='").append(url).append("'>Click here to view them</a><br><br>\n\n");
+                    msg.append("<p>").append(EmailLinks.link("Click here to view them", url)).append("<br><br>\n\n");
                     msg.append("<table border=1 style='border-collapse: collapse;'>");
                     msg.append("<tr style='font-weight: bold;'><td>Group</td><td>Majority Location</td><td>Problem Category</td><td>Distinct Animals In Group</td><td>Distinct Animals With Problem</td><td>Percent With Problem</td></tr>");
                 }
@@ -151,8 +159,8 @@ public class ClinicalAlertsNotification extends ColonyAlertsNotification
                 String groupName = rs.getString(FieldKey.fromString("groupId/name"));
                 String groupLocation = rs.getString(FieldKey.fromString("groupId/majorityLocation/majorityLocation"));
                 String category = rs.getString(FieldKey.fromString("category"));
-                String url2 = url + "&query.groupId/name~eq=" + groupName + "&query.category~eq=" + category;
-                msg.append("<tr><td>").append(groupName).append("</td><td>").append(StringUtils.trimToEmpty(groupLocation)).append("</td><td>").append("<a href='").append(url2).append("'>").append(category).append("</a>").append("</td><td>").append(rs.getInt("totalIds")).append("</td><td>").append(rs.getInt(FieldKey.fromString("totalIdWithProblems"))).append("</td><td>").append("<a href='" + url2 + "'>").append(NumberFormat.getInstance().format(rs.getDouble(FieldKey.fromString("pctWithProblem"))) + "%").append("</a>").append("</td></tr>");
+                ActionURL url2 = url.clone().addParameter("query.groupId/name~eq", groupName).addParameter("query.category~eq", category);
+                msg.append("<tr><td>").append(PageFlowUtil.filter(groupName)).append("</td><td>").append(PageFlowUtil.filter(StringUtils.trimToEmpty(groupLocation))).append("</td><td>").append(EmailLinks.link(category, url2)).append("</td><td>").append(rs.getInt("totalIds")).append("</td><td>").append(rs.getInt(FieldKey.fromString("totalIdWithProblems"))).append("</td><td>").append(EmailLinks.link(NumberFormat.getInstance().format(rs.getDouble(FieldKey.fromString("pctWithProblem"))) + "%", url2)).append("</td></tr>");
             }
 
             if (idx > 0)
@@ -200,11 +208,18 @@ public class ClinicalAlertsNotification extends ColonyAlertsNotification
             int idx = 0;
             while (rs.next())
             {
-                String url = getExecuteQueryUrl(c, "study", "roomProblemSummary", null) + "&query.param.StartDate=" + getDateFormat(c).format(cal.getTime()) + "&query.param.EndDate=" + getDateFormat(c).format(new Date()) + "&query.pctWithProblem~gte=10&query.category~doesnotcontain=Routine&query.category~doesnotcontain=Other&query.room/area~neq=Hospital&query.totalIdWithProblems~gt=2";
+                ActionURL url = getExecuteQueryUrl(c, "study", "roomProblemSummary", null);
+                url.addParameter("query.param.StartDate", getDateFormat(c).format(cal.getTime()));
+                url.addParameter("query.param.EndDate", getDateFormat(c).format(new Date()));
+                url.addParameter("query.pctWithProblem~gte", "10");
+                url.addParameter("query.category~doesnotcontain", "Routine");
+                url.addParameter("query.category~doesnotcontain", "Other");
+                url.addParameter("query.room/area~neq", "Hospital");
+                url.addParameter("query.totalIdWithProblems~gt", "2");
                 if (idx == 0)
                 {
                     msg.append("<b>WARNING: The following non-hospital rooms have a high incidence of clinical problems (>").append(threshold).append("% of animals, with at least 2 animals afflicted) in the past ").append(interval).append(" days:</b><br>\n");
-                    msg.append("<p><a href='").append(url).append("'>Click here to view them</a><br><br>\n\n");
+                    msg.append("<p>").append(EmailLinks.link("Click here to view them", url)).append("<br><br>\n\n");
                     msg.append("<table border=1 style='border-collapse: collapse;'>");
                     msg.append("<tr style='font-weight: bold;'><td>Room</td><td>Problem Category</td><td>Distinct Animals In Room</td><td>Distinct Animals With Problem</td><td>Percent With Problem</td></tr>");
                 }
@@ -212,8 +227,8 @@ public class ClinicalAlertsNotification extends ColonyAlertsNotification
 
                 String room = rs.getString(FieldKey.fromString("room"));
                 String category = rs.getString(FieldKey.fromString("category"));
-                String url2 = url + "&query.room~eq=" + room + "&query.category~eq=" + category;
-                msg.append("<tr><td>").append(room).append("</td><td>").append("<a href='").append(url2).append("'>").append(category).append("</a>").append("</td><td>").append(rs.getInt("totalIds")).append("</td><td>").append(rs.getInt(FieldKey.fromString("totalIdWithProblems"))).append("</td><td>").append("<a href='" + url2 + "'>").append(NumberFormat.getInstance().format(rs.getDouble(FieldKey.fromString("pctWithProblem"))) + "%").append("</a>").append("</td></tr>");
+                ActionURL url2 = url.clone().addParameter("query.room~eq", room).addParameter("query.category~eq", category);
+                msg.append("<tr><td>").append(room).append("</td><td>").append(EmailLinks.link(category, url2)).append("</td><td>").append(rs.getInt("totalIds")).append("</td><td>").append(rs.getInt(FieldKey.fromString("totalIdWithProblems"))).append("</td><td>").append(EmailLinks.link(NumberFormat.getInstance().format(rs.getDouble(FieldKey.fromString("pctWithProblem"))) + "%", url2)).append("</td></tr>");
             }
 
             if (idx > 0)
@@ -242,7 +257,12 @@ public class ClinicalAlertsNotification extends ColonyAlertsNotification
         if (count > 0)
         {
             msg.append("<b>WARNING: There are " + count + " animals that have been housed in a cage location in the hospital for more than 30 days</b><br>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "Housing", "Active Housing") + "&query.Id/curLocation/area~eq=Hospital&query.Id/curLocation/room/housingType/value~eq=Cage Location&query.enddate~isblank&query.daysInArea~gte=30'>Click here to view them</a><br>\n");
+            ActionURL url = getExecuteQueryUrl(c, "study", "Housing", "Active Housing");
+            url.addParameter("query.Id/curLocation/area~eq", "Hospital");
+            url.addParameter("query.Id/curLocation/room/housingType/value~eq", "Cage Location");
+            url.addParameter("query.enddate~isblank", "");
+            url.addParameter("query.daysInArea~gte", "30");
+            msg.append("<p>" + EmailLinks.link("Click here to view them", url) + "<br>\n");
             msg.append("<hr>\n");
         }
     }

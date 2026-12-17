@@ -22,11 +22,13 @@ import org.labkey.api.data.Results;
 import org.labkey.api.data.ResultsImpl;
 import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.security.User;
 import org.labkey.api.util.PageFlowUtil;
+import org.labkey.api.view.ActionURL;
 
 import java.util.Date;
 import java.util.HashSet;
@@ -106,7 +108,9 @@ public class PathAssignmentNotification extends ColonyAlertsNotification
         if (count > 0)
         {
             msg.append("<b>" + count + " assignments found with projected release condition = Terminal in the last 35 days:</b>");
-            msg.append("<p><a href='" + getExecuteQueryUrl(c, "study", "pathAssignmentData", null) + "&query.containerFilterName=AllFolders'>Click here to view the assignments in PRIME</a></p>\n");
+            ActionURL url = getExecuteQueryUrl(c, "study", "pathAssignmentData", null);
+            url.addParameter("query.containerFilterName", "AllFolders");
+            msg.append("<p>" + EmailLinks.link("Click here to view the assignments in PRIME", url) + "</p>\n");
             msg.append("<hr>");
         }
         else
@@ -142,10 +146,10 @@ public class PathAssignmentNotification extends ColonyAlertsNotification
 
             ts2.forEach(object -> {
                 Results rs = new ResultsImpl(object, colMap);
-                String url = getParticipantURL(c, rs.getString("Id"));
+                ActionURL url = getParticipantURL(c, rs.getString("Id"));
 
                 msg.append("<tr bgcolor = " + '"' + "#FFFACD" + '"' + ">");
-                msg.append("<td><b> <a href='" + url + "'>" + PageFlowUtil.filter(rs.getString("Id")) + "</a> </b></td>\n");
+                msg.append("<td><b> " + EmailLinks.link(rs.getString("Id"), url) + " </b></td>\n");
                 msg.append("<td>" + PageFlowUtil.filter(rs.getString("Sex")) + "</td>");
                 msg.append("<td>" + PageFlowUtil.filter(rs.getString("AgeInYearsRounded")) + "</td>");
                 msg.append("<td>" + PageFlowUtil.filter(rs.getString("project")) + "</td>");

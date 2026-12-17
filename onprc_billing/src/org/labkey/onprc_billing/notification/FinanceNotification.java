@@ -32,6 +32,7 @@ import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
 import org.labkey.api.ehr.EHRService;
 import org.labkey.api.ldk.notification.AbstractNotification;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.module.ModuleLoader;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryDefinition;
@@ -41,6 +42,7 @@ import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
 import org.labkey.api.util.Formats.SafeDecimalFormat;
 import org.labkey.api.util.PageFlowUtil;
+import org.labkey.api.view.ActionURL;
 import org.labkey.onprc_billing.ONPRC_BillingManager;
 import org.labkey.onprc_billing.ONPRC_BillingModule;
 import org.labkey.onprc_billing.ONPRC_BillingSchema;
@@ -241,9 +243,9 @@ public class FinanceNotification extends AbstractNotification
             return _flagIfNonNull ? val != null : val == null;
         }
 
-        public String getFilter()
+        public void addFilter(ActionURL url)
         {
-            return "&query." + getFieldName() + "~" + (_flagIfNonNull ? "isnonblank" : "isblank");
+            url.addParameter("query." + getFieldName() + "~" + (_flagIfNonNull ? "isnonblank" : "isblank"), "");
         }
     }
 
@@ -423,8 +425,9 @@ public class FinanceNotification extends AbstractNotification
             Map<String, Double> totalsMap = totalsByCategory.get(category);
             Container container = containerMap.get(category);
 
-            String url = getExecuteQueryUrl(container, ONPRC_BillingSchema.NAME, categoryToQuery.get(category), null) + "&query.param.StartDate=" + PageFlowUtil.encodeURIComponent(getDateFormat(c).format(start.getTime())) + "&query.param.EndDate=" + PageFlowUtil.encodeURIComponent(getDateFormat(c).format(endDate.getTime()));
-            msg.append("<tr><td><a href='" + PageFlowUtil.filter(url) + "'>" + PageFlowUtil.filter(category) + "</a></td><td>" + totalsMap.get("total") + "</td><td>" + _dollarFormat.format(totalsMap.get("totalCost")) + "</td></tr>");
+            ActionURL url = getExecuteQueryUrl(container, ONPRC_BillingSchema.NAME, categoryToQuery.get(category), null);
+            addDateParameters(url, c, start, endDate);
+            msg.append("<tr><td>" + EmailLinks.link(category, url) + "</td><td>" + totalsMap.get("total") + "</td><td>" + _dollarFormat.format(totalsMap.get("totalCost")) + "</td></tr>");
         }
         msg.append("</table><br><br>");
 
@@ -467,22 +470,27 @@ public class FinanceNotification extends AbstractNotification
                 {
                     Map<String, Integer> totals = dataByCategory.get(category);
 
-                    String baseUrl = getExecuteQueryUrl(containerMap.get(category), ONPRC_BillingSchema.NAME, categoryToQuery.get(category), null) + "&query.param.StartDate=" + PageFlowUtil.encodeURIComponent(getDateFormat(c).format(start.getTime())) + "&query.param.EndDate=" + PageFlowUtil.encodeURIComponent(getDateFormat(c).format(endDate.getTime()));
-                    String projUrl = baseUrl + ("None".equals(tokens[1]) ? "&query.project/displayName~isblank" : "&query.project/displayName~eq=" + PageFlowUtil.encodeURIComponent(tokens[1]));
+                    ActionURL projUrl = getExecuteQueryUrl(containerMap.get(category), ONPRC_BillingSchema.NAME, categoryToQuery.get(category), null);
+                    addDateParameters(projUrl, c, start, endDate);
+                    if ("None".equals(tokens[1]))
+                        projUrl.addParameter("query.project/displayName~isblank", "");
+                    else
+                        projUrl.addParameter("query.project/displayName~eq", tokens[1]);
                     msg.append("<tr><td>" + PageFlowUtil.filter(financialAnalyst) + "</td>");    //the FA
-                    msg.append("<td><a href='" + PageFlowUtil.filter(projUrl) + "'>" + PageFlowUtil.filter(tokens[1]) + "</a></td>");
+                    msg.append("<td>" + EmailLinks.link(tokens[1], projUrl) + "</td>");
 
                     //alias
-                    String accountUrl = null;
+                    ActionURL accountUrl = null;
                     Container financeContainer = ONPRC_BillingManager.get().getBillingContainer(containerMap.get(category));
                     if (financeContainer != null && !"Unknown".equals((tokens[2])))
                     {
-                        accountUrl = getExecuteQueryUrl(financeContainer, ONPRC_BillingSchema.NAME, "aliases", null, null) + "&query.alias~eq=" + PageFlowUtil.encodeURIComponent(tokens[2]);
+                        accountUrl = getExecuteQueryUrl(financeContainer, ONPRC_BillingSchema.NAME, "aliases", null);
+                        accountUrl.addParameter("query.alias~eq", tokens[2]);
                     }
 
                     if (accountUrl != null)
                     {
-                        msg.append("<td><a href='" + PageFlowUtil.filter(accountUrl) + "'>" + PageFlowUtil.filter(tokens[2]) + "</a></td>");
+                        msg.append("<td>" + EmailLinks.link(tokens[2], accountUrl) + "</td>");
                     }
                     else
                     {
@@ -496,8 +504,9 @@ public class FinanceNotification extends AbstractNotification
                     {
                         if (totals.containsKey(fd.getFieldName()))
                         {
-                            String url = projUrl + fd.getFilter();
-                            msg.append("<td" + (fd.isShouldHighlight() ? " style='background-color: yellow;'" : "") + "><a href='" + PageFlowUtil.filter(url) + "'>" + totals.get(fd.getFieldName()) + "</a></td>");
+                            ActionURL url = projUrl.clone();
+                            fd.addFilter(url);
+                            msg.append("<td" + (fd.isShouldHighlight() ? " style='background-color: yellow;'" : "") + ">" + EmailLinks.link(String.valueOf(totals.get(fd.getFieldName())), url) + "</td>");
                         }
                         else
                         {
@@ -513,6 +522,12 @@ public class FinanceNotification extends AbstractNotification
         }
 
         msg.append("<hr><p>");
+    }
+
+    private void addDateParameters(ActionURL url, Container c, Calendar start, Calendar endDate)
+    {
+        url.addParameter("query.param.StartDate", getDateFormat(c).format(start.getTime()));
+        url.addParameter("query.param.EndDate", getDateFormat(c).format(endDate.getTime()));
     }
 
     private void surgeriesNotBilled(Container c, User u, final Calendar start, Calendar endDate, StringBuilder msg)
@@ -535,11 +550,10 @@ public class FinanceNotification extends AbstractNotification
             if (count > 0)
             {
                 msg.append("Note: there are " + count + " surgeries that have been performed, but will not be billed.  This is not necessarily a problem; however, if there is a procedure listed that one would expect to be charge then the procedure fee structure should be inspected.<p>");
-                String url = getExecuteQueryUrl(c, "onprc_billing", "proceduresNotBilled", null);
-                url += "&query.param.StartDate=" + getDateFormat(c).format(start.getTime());
-                url += "&query.param.EndDate=" + getDateFormat(c).format(endDate.getTime());
+                ActionURL url = getExecuteQueryUrl(c, "onprc_billing", "proceduresNotBilled", null);
+                addDateParameters(url, c, start, endDate);
 
-                msg.append("<a href='" + url + "'>Click here to view them</a>");
+                msg.append(EmailLinks.link("Click here to view them", url));
                 msg.append("<hr>");
             }
         }
@@ -562,10 +576,10 @@ public class FinanceNotification extends AbstractNotification
             if (count > 0)
             {
                 msg.append("<b>Warning: there are " + count + " active charge items missing either a default rate or a default credit alias.  This may cause problems with the billing calculation.</b><p>");
-                String url = getExecuteQueryUrl(c, "onprc_billing", "chargesMissingRate", null);
-                url += "&query.param.Date=" + getDateFormat(c).format(new Date());
+                ActionURL url = getExecuteQueryUrl(c, "onprc_billing", "chargesMissingRate", null);
+                url.addParameter("query.param.Date", getDateFormat(c).format(new Date()));
 
-                msg.append("<a href='" + url + "'>Click here to view them</a>");
+                msg.append(EmailLinks.link("Click here to view them", url));
                 msg.append("<hr>");
             }
         }
@@ -582,7 +596,7 @@ public class FinanceNotification extends AbstractNotification
         if (count > 0)
         {
             msg.append("Note: there are " + count + " active ONPRC projects with aliases where the budget period will expire in the next 30 days.<p>");
-            msg.append("<a href='" + getExecuteQueryUrl(ehrContainer, "ehr", "project", "Alias Info") + "&" + filter.toQueryString("query") + "'>Click here to view them</a>");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(ehrContainer, "ehr", "project", "Alias Info", filter)));
             msg.append("<hr>");
         }
 
@@ -594,7 +608,7 @@ public class FinanceNotification extends AbstractNotification
         if (count2 > 0)
         {
             msg.append("Note: there are " + count2 + " active ONPRC projects where the associated alias will end in the next 30 days.<p>");
-            msg.append("<a href='" + getExecuteQueryUrl(ehrContainer, "ehr", "project", "Alias Info") + "&" + filter2.toQueryString("query") + "'>Click here to view them</a>");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(ehrContainer, "ehr", "project", "Alias Info", filter2)));
             msg.append("<hr>");
         }
     }
@@ -607,7 +621,7 @@ public class FinanceNotification extends AbstractNotification
         if (count > 0)
         {
             msg.append("<b>Warning: there are " + count + " " + message + "</b><p>");
-            msg.append("<a href='" + getExecuteQueryUrl(c, schemaName, queryName, null) + "'>Click here to view them</a>");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, schemaName, queryName, null)));
             msg.append("<hr>");
         }
     }
@@ -654,7 +668,7 @@ public class FinanceNotification extends AbstractNotification
         if (count > 0)
         {
             msg.append("<b>Warning: there are " + count + " active ONPRC projects with aliases that are not accepting charges.</b><p>");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "ehr", "project", "Alias Info") + "&" + filter.toQueryString("query") + "'>Click here to view them</a>");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "ehr", "project", "Alias Info", filter)));
             msg.append("<hr>");
         }
     }
@@ -668,7 +682,7 @@ public class FinanceNotification extends AbstractNotification
         if (count > 0)
         {
             msg.append("<b>Warning: there are " + count + " ONPRC projects with duplicate active aliases.</b><p>");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "ehr", "project", "Alias Info") + "&" + filter.toQueryString("query") + "'>Click here to view them</a>");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "ehr", "project", "Alias Info", filter)));
             msg.append("<hr>");
         }
 
@@ -691,7 +705,7 @@ public class FinanceNotification extends AbstractNotification
         if (count > 0)
         {
             msg.append("<b>Warning: there are " + count + " active ONPRC projects with aliases that have an expired budget period.</b><p>");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "ehr", "project", "Alias Info") + "&" + filter.toQueryString("query") + "'>Click here to view them</a>");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "ehr", "project", "Alias Info", filter)));
             msg.append("<hr>");
         }
     }
@@ -715,7 +729,7 @@ public class FinanceNotification extends AbstractNotification
         if (count > 0)
         {
             msg.append("<b>Warning: there are " + count + " active chargeable items with credit aliases that are not accepting charges.</b><p>");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "onprc_billing_public", "creditAccount", null) + "&" + filter.toQueryString("query") + "'>Click here to view them</a>");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "onprc_billing_public", "creditAccount", null, filter)));
             msg.append("<hr>");
         }
     }
@@ -739,7 +753,7 @@ public class FinanceNotification extends AbstractNotification
         if (count > 0)
         {
             msg.append("<b>Warning: there are " + count + " active chargeable items using a credit alias with an expired budget period.</b><p>");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "onprc_billing_public", "creditAccount", null) + "&" + filter.toQueryString("query") + "'>Click here to view them</a>");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "onprc_billing_public", "creditAccount", null, filter)));
             msg.append("<hr>");
         }
     }
@@ -760,7 +774,7 @@ public class FinanceNotification extends AbstractNotification
         if (count > 0)
         {
             msg.append("<b>Warning: there are " + count + " active ONPRC projects without an alias.</b><p>");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "ehr", "project", "Alias Info") + "&" + filter.toQueryString("query") + "'>Click here to view them</a>");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "ehr", "project", "Alias Info", filter)));
             msg.append("<hr>");
         }
 
@@ -785,7 +799,7 @@ public class FinanceNotification extends AbstractNotification
         if (count > 0)
         {
             msg.append("<b>Warning: there are " + count + " active ONPRC projects using an alias not marked as ACTIVE.</b><p>");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "ehr", "project", "Alias Info") + "&" + filter.toQueryString("query") + "'>Click here to view them</a>");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "ehr", "project", "Alias Info", filter)));
             msg.append("<hr>");
         }
     }
@@ -807,7 +821,7 @@ public class FinanceNotification extends AbstractNotification
         if (count > 0)
         {
             msg.append("<b>Warning: In Resource Scheduler, there are " + count + " invalid Aliases.</b><p>");
-            msg.append("<a href='" + getExecuteQueryUrl(c, "extscheduler", "SchedulerAliases", null) +  "'>Click here to view them</a>");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "extscheduler", "SchedulerAliases", null)));
             msg.append("<hr>");
         }
 

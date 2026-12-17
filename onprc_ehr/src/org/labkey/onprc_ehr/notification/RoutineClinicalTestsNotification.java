@@ -30,6 +30,8 @@ import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
 import org.labkey.api.util.PageFlowUtil;
 import org.labkey.api.ehr.notification.AbstractEHRNotification;
+import org.labkey.api.ldk.notification.EmailLinks;
+import org.labkey.api.view.ActionURL;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -114,15 +116,18 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
         long overdueCount = ts.getRowCount();
         if (overdueCount > 0)
         {
-            String url = getExecuteQueryUrl(c, "study", "demographicsMostRecentTBDate", null) + "&query.MonthsUntilDue~lte=0&query.Id/demographics/calculated_status~eq=Alive&query.flags~isblank";
-            msg.append("ALERT: There are " + overdueCount + " animals due for TB testing, and are not excluded from serologic testing.  <b><a href=\"" + url + "\">Click here to view them.</a></b><br><br>\n");
+            ActionURL url = getExecuteQueryUrl(c, "study", "demographicsMostRecentTBDate", null);
+            url.addParameter("query.MonthsUntilDue~lte", "0");
+            url.addParameter("query.Id/demographics/calculated_status~eq", "Alive");
+            url.addParameter("query.flags~isblank", "");
+            msg.append("ALERT: There are " + overdueCount + " animals due for TB testing, and are not excluded from serologic testing.  <b>" + EmailLinks.link("Click here to view them.", url) + "</b><br><br>\n");
             msg.append("Summary by area:<br>\n");
             msg.append("<table>");
             Map<String, Integer> areaMap = getAreaMap(ts, cols);
             for (String area : areaMap.keySet())
             {
-                String newUrl = url + "&query.Id/curLocation/area~eq=" + area;
-                msg.append("<tr><td>" + area + ":</td><td><a href='" + newUrl + "'>" + areaMap.get(area) + "</a></td></tr>\n");
+                ActionURL newUrl = url.clone().addParameter("query.Id/curLocation/area~eq", area);
+                msg.append("<tr><td>" + PageFlowUtil.filter(area) + ":</td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
             }
             msg.append("</table>");
             msg.append("<br><br>");
@@ -136,15 +141,18 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
         long warnCount = ts2.getRowCount();
         if (warnCount > 0)
         {
-            String url = getExecuteQueryUrl(c, "study", "demographicsMostRecentTBDate", null) + "&query.MonthsUntilDue~lte=1&query.Id/demographics/calculated_status~eq=Alive&query.flags~isblank";
-            msg.append("WARNING: There are " + warnCount + " animals that will be due for TB testing within the next month, and are not excluded from serologic testing.  <b><a href=\"" + url + "\">Click here to view them.</a></b><br><br>\n");
+            ActionURL url = getExecuteQueryUrl(c, "study", "demographicsMostRecentTBDate", null);
+            url.addParameter("query.MonthsUntilDue~lte", "1");
+            url.addParameter("query.Id/demographics/calculated_status~eq", "Alive");
+            url.addParameter("query.flags~isblank", "");
+            msg.append("WARNING: There are " + warnCount + " animals that will be due for TB testing within the next month, and are not excluded from serologic testing.  <b>" + EmailLinks.link("Click here to view them.", url) + "</b><br><br>\n");
             msg.append("Summary by area:<br>\n");
             msg.append("<table>");
             Map<String, Integer> areaMap = getAreaMap(ts2, cols);
             for (String area : areaMap.keySet())
             {
-                String newUrl = url + "&query.Id/curLocation/area~eq=" + area;
-                msg.append("<tr><td>" + area + ":</td><td><a href='" + newUrl + "'>" + areaMap.get(area) + "</a></td></tr>\n");
+                ActionURL newUrl = url.clone().addParameter("query.Id/curLocation/area~eq", area);
+                msg.append("<tr><td>" + PageFlowUtil.filter(area) + ":</td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
             }
             msg.append("</table>");
             msg.append("<br><br>");
@@ -213,15 +221,17 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
         long overdueCount = ts.getRowCount();
         if (overdueCount > 0)
         {
-            String url = getExecuteQueryUrl(c, "study", "demographicsPE", null) + "&query.daysUntilNextExam~lte=0&query.Id/age/ageInYears~gte=1";
-            msg.append("ALERT: There are " + overdueCount + " animals over 1 yr. old due for Physical Exams.  <b><a href=\"" + url + "\">Click here to view them.</a></b><br><br>\n");
+            ActionURL url = getExecuteQueryUrl(c, "study", "demographicsPE", null);
+            url.addParameter("query.daysUntilNextExam~lte", "0");
+            url.addParameter("query.Id/age/ageInYears~gte", "1");
+            msg.append("ALERT: There are " + overdueCount + " animals over 1 yr. old due for Physical Exams.  <b>" + EmailLinks.link("Click here to view them.", url) + "</b><br><br>\n");
             msg.append("Summary by area:<br>\n");
             msg.append("<table>");
             Map<String, Integer> areaMap = getAreaMap(ts, cols);
             for (String area : areaMap.keySet())
             {
-                String newUrl = url + "&query.Id/curLocation/area~eq=" + area;
-                msg.append("<tr><td>" + area + ":</td><td><a href='" + newUrl + "'>" + areaMap.get(area) + "</a></td></tr>\n");
+                ActionURL newUrl = url.clone().addParameter("query.Id/curLocation/area~eq", area);
+                msg.append("<tr><td>" + PageFlowUtil.filter(area) + ":</td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
             }
             msg.append("</table>");
             msg.append("<br><br>");
@@ -234,15 +244,17 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
         long warnCount = ts2.getRowCount();
         if (warnCount > 0)
         {
-            String url = getExecuteQueryUrl(c, "study", "demographicsPE", null) + "&query.daysUntilNextExam~lte=30&query.Id/age/ageInYears~gte=1";
-            msg.append("WARNING: There are " + warnCount + " animals over 1 yr. old that will be due for Physical Exams within the next 30 days.  <b><a href=\"" + url + "\">Click here to view them.</a></b><br><br>\n");
+            ActionURL url = getExecuteQueryUrl(c, "study", "demographicsPE", null);
+            url.addParameter("query.daysUntilNextExam~lte", "30");
+            url.addParameter("query.Id/age/ageInYears~gte", "1");
+            msg.append("WARNING: There are " + warnCount + " animals over 1 yr. old that will be due for Physical Exams within the next 30 days.  <b>" + EmailLinks.link("Click here to view them.", url) + "</b><br><br>\n");
             msg.append("Summary by area:<br>\n");
             msg.append("<table>");
             Map<String, Integer> areaMap = getAreaMap(ts2, cols);
             for (String area : areaMap.keySet())
             {
-                String newUrl = url + "&query.Id/curLocation/area~eq=" + area;
-                msg.append("<tr><td>" + area + ":</td><td><a href='" + newUrl + "'>" + areaMap.get(area) + "</a></td></tr>\n");
+                ActionURL newUrl = url.clone().addParameter("query.Id/curLocation/area~eq", area);
+                msg.append("<tr><td>" + PageFlowUtil.filter(area) + ":</td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
             }
             msg.append("</table>");
             msg.append("<br><br>");
@@ -273,16 +285,19 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
         if (count > 0)
         {
             msg.append("WARNING: There are " + count + " animals in cage locations and have not been weighed in the past 75 days: ");
-            String url = getExecuteQueryUrl(c, "study", "Demographics", "By Location") + "&query.Id/MostRecentWeight/DaysSinceWeight~gt=75&query.calculated_status~eq=Alive&query.Id/curLocation/Room/housingType/value~eq=Cage Location";
-            msg.append("<b><a href='" + url + "'>Click here to view them.</a></b><br><br>\n");
+            ActionURL url = getExecuteQueryUrl(c, "study", "Demographics", "By Location");
+            url.addParameter("query.Id/MostRecentWeight/DaysSinceWeight~gt", "75");
+            url.addParameter("query.calculated_status~eq", "Alive");
+            url.addParameter("query.Id/curLocation/Room/housingType/value~eq", "Cage Location");
+            msg.append("<b>").append(EmailLinks.link("Click here to view them.", url)).append("</b><br><br>\n");
 
             msg.append("Summary by area:<br>\n");
             msg.append("<table>");
             Map<String, Integer> areaMap = getAreaMap(ts, cols);
             for (String area : areaMap.keySet())
             {
-                String newUrl = url + "&query.Id/curLocation/area~eq=" + area;
-                msg.append("<tr><td>" + area + ": </td><td><a href='" + newUrl + "'>" + areaMap.get(area) + "</a></td></tr>\n");
+                ActionURL newUrl = url.clone().addParameter("query.Id/curLocation/area~eq", area);
+                msg.append("<tr><td>" + PageFlowUtil.filter(area) + ": </td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
             }
             msg.append("</table>");
             msg.append("<br><br>");
