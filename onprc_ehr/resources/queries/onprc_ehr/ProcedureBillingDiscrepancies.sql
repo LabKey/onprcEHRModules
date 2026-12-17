@@ -106,16 +106,12 @@ SELECT
         WHEN ca.AssignmentsAtCharge = 1 THEN 'Single Assignment'
         ELSE 'Unassigned'
         END AS AssignmentStatus,
-
-    ca.FeeDefinitionStatus,
-    ca.AssignmentsAtCharge,
-    ca.chargeType,
+   ca.FeeDefinitionStatus,
+     ca.chargeType,
     ca.ProcedureName,
-    ca.procedureId,
-    ca.chargeId,
     ca.unitCost,
     ca.taskId,
-    ca.matchesProject
+ --   ca.matchesProject
 
 FROM ChargeAssignments ca
 
