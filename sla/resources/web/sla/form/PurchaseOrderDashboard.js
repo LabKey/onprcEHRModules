@@ -149,6 +149,15 @@ Ext4.define('SLA.panel.PurchaseOrderDashboard', {
                 'query.queryName': 'Requestors',
                 showImport: true
             });
+            data.ViewProjectAndRequestorHref = LABKEY.ActionURL.buildURL('query', 'executeQuery', this.adminContainer, {
+                schemaName: 'sla',
+                'query.queryName': 'ProjectAndRequestor'
+            });
+            data.AddProjectAndRequestorHref = LABKEY.ActionURL.buildURL('ldk', 'updateQuery', this.adminContainer, {
+                schemaName: 'sla',
+                'query.queryName': 'ProjectAndRequestor',
+                showImport: true
+            });
             data.ViewDataAccessHref = LABKEY.ActionURL.buildURL('query', 'executeQuery', this.adminContainer, {
                 schemaName: 'onprc_billing',
                 'query.queryName': 'dataAccess'
@@ -196,17 +205,17 @@ Ext4.define('SLA.panel.PurchaseOrderDashboard', {
                                 '<a class="labkey-text-link" href="{ViewVendorHref}">View</a> ',
                                 '<a class="labkey-text-link" href="{AddVendorHref}">Maintenance</a>',
                             '</div>',
+                            '<div class="order-dashboard-item">',
+                                'Project and Requestor&nbsp;&nbsp;&nbsp;',
+                                '<a class="labkey-text-link" href="{ViewProjectAndRequestorHref}">View</a>',
+                                '<a class="labkey-text-link" href="{AddProjectAndRequestorHref}">Maintenance</a>',
+                            '</div>',
                         '</div>',
                     '</tpl>',
 
                     '<tpl if="UserIsAdmin">',
                         '<div class="order-dashboard-section order-dashboard-summary">',
                             '<div class="order-dashboard-header">ISE Administration</div>',
-                            //'<div class="order-dashboard-item">',
-                            //    'Vendors&nbsp;&nbsp;&nbsp;',
-                            //    '<a class="labkey-text-link" href="{ViewVendorHref}">View</a> ',
-                            //    '<a class="labkey-text-link" href="{AddVendorHref}">Maintenance</a>',
-                            //'</div>',
                             '<div class="order-dashboard-item">',
                                 'Requestors&nbsp;&nbsp;&nbsp;',
                                 '<a class="labkey-text-link" href="{ViewRequestorHref}">View</a>',
