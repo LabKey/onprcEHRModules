@@ -59,6 +59,20 @@ function beforeDelete(row, errors){
     }
 }
 
+function beforeInsert(row, errors){
+    var queries = ['requirements'], query;
+    var fields = ['requirementname'], fieldName;
+    for (var j=0;j<queries.length;j++){
+        query = queries[j];
+        for (var i=0;i<fields.length;i++){
+            fieldName = fields[i];
+            if (helper.verifyNotUsed('ehr_compliancedb', query, 'requirementname', row[fieldName], 'requirements')){
+                addError(errors, fieldName, 'Training name you entered already exist : ' + row[fieldName] + '   Please enter a new Compliance Training name again.');
+            }
+        }
+    }
+}
+
 function addError(errors, fieldName, msg){
     if (!errors[fieldName])
         errors[fieldName] = [];
