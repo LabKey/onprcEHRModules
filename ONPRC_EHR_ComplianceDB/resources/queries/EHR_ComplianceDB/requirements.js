@@ -12,22 +12,29 @@ var helper = org.labkey.ldk.query.LookupValidationHelper.create(LABKEY.Security.
 
 console.log("** evaluating: " + this['javax.script.filename']);
 
+var namesInRequest = null;
+
+function init(event, errors){
+    namesInRequest = {};
+}
+
 function beforeInsert(row, errors){
     beforeUpsert(row, errors);
 
-    var queries = ['requirements'], query;
-    var fields = ['requirementname'], fieldName;
-    for (var j=0;j<queries.length;j++){
-        query = queries[j];
-        for (var i=0;i<fields.length;i++){
-            fieldName = fields[i];
-            if (helper.verifyNotUsed('ehr_compliancedb', query, 'requirementname', row[fieldName], 'requirements')){
-                addError(errors, fieldName, 'Training name you entered already exist : ' + row[fieldName] + '   Please enter a new Compliance Training name again.');
-            }
-        }
-    }
-}
+    if (LABKEY.ExtAdapter.isEmpty(row.requirementname))
+        return;
 
+    // \s includes tabs and non-breaking spaces pasted from Excel
+    row.requirementname = String(row.requirementname).replace(/\s+/g, ' ').trim();
+
+    var key = row.requirementname.toLowerCase();
+    if (namesInRequest[key] || helper.verifyNotUsed('ehr_compliancedb', 'requirements', 'requirementname', row.requirementname, 'requirements')){
+        addError(errors, 'requirementname', "Requirement name '" + row.requirementname + "' already exists.");
+        return;
+    }
+
+    namesInRequest[key] = true;
+}
 function beforeUpdate(row, oldRow, errors){
     //NOTE: this is designed to merge the old row into the new one.
     for (var prop in oldRow){
