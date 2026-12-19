@@ -12,10 +12,29 @@ var helper = org.labkey.ldk.query.LookupValidationHelper.create(LABKEY.Security.
 
 console.log("** evaluating: " + this['javax.script.filename']);
 
-function beforeInsert(row, errors){
-    beforeUpsert(row, errors);
+var namesInRequest = null;
+
+function init(event, errors){
+    namesInRequest = {};
 }
 
+function beforeInsert(row, errors){
+    beforeUpsert(row, errors);
+
+    if (LABKEY.ExtAdapter.isEmpty(row.requirementname))
+        return;
+
+    // \s includes tabs and non-breaking spaces pasted from Excel
+    row.requirementname = String(row.requirementname).replace(/\s+/g, ' ').trim();
+
+    var key = row.requirementname.toLowerCase();
+    if (namesInRequest[key] || helper.verifyNotUsed('ehr_compliancedb', 'requirements', 'requirementname', row.requirementname, 'requirements')){
+        addError(errors, 'requirementname', "Requirement name '" + row.requirementname + "' already exists.");
+        return;
+    }
+
+    namesInRequest[key] = true;
+}
 function beforeUpdate(row, oldRow, errors){
     //NOTE: this is designed to merge the old row into the new one.
     for (var prop in oldRow){
@@ -58,6 +77,7 @@ function beforeDelete(row, errors){
         }
     }
 }
+
 
 function addError(errors, fieldName, msg){
     if (!errors[fieldName])
