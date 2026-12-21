@@ -28,7 +28,6 @@ import org.labkey.api.di.DataIntegrationService;
 import org.labkey.api.security.RequiresPermission;
 import org.labkey.api.security.permissions.AdminPermission;
 import org.labkey.api.security.permissions.UpdatePermission;
-import org.labkey.api.util.HtmlString;
 import org.labkey.api.util.URLHelper;
 import org.labkey.api.view.HtmlView;
 import org.springframework.validation.BindException;
@@ -58,7 +57,7 @@ public class GeneticsCoreController extends SpringActionController
         {
             setTitle("Reset MHC Aggregation Pipeline Time");
 
-            return new HtmlView(HtmlString.of("This will reset the last run time for the MHC aggregation pipeline job, causing it to re-process all IDs. Do you want to continue?"));
+            return HtmlView.of("This will reset the last run time for the MHC aggregation pipeline job, causing it to re-process all IDs. Do you want to continue?");
         }
 
         @Override

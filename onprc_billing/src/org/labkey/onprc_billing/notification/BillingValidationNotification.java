@@ -25,6 +25,9 @@ import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
+import org.labkey.api.util.DOM;
+import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 import org.labkey.api.view.ActionURL;
 import org.labkey.onprc_billing.ONPRC_BillingManager;
 import org.labkey.onprc_billing.ONPRC_BillingSchema;
@@ -106,9 +109,9 @@ public class BillingValidationNotification extends FinanceNotification
         return msg.toString();
     }
 
-    public String runValidation(Container c, User u, Date start, Date endDate)
+    public HtmlString runValidation(Container c, User u, Date start, Date endDate)
     {
-        StringBuilder msg = new StringBuilder();
+        HtmlStringBuilder msg = HtmlStringBuilder.of();
         Container ehrContainer = EHRService.get().getEHRStudyContainer(c);
         if (ehrContainer != null)
         {
@@ -125,10 +128,10 @@ public class BillingValidationNotification extends FinanceNotification
             performCheck(slaContainer, u, msg, start, endDate, "SLA Per Diem", "slaPerDiemFeeValidation", "slaPerDiemFeeValidation2");
         }
 
-        return msg.toString();
+        return msg.getHtmlString();
     }
 
-    private void performCheck(Container financeContainer, User u, StringBuilder msg, Date startDate, Date enddate, String label, String queryName1, String queryName2)
+    private void performCheck(Container financeContainer, User u, HtmlStringBuilder msg, Date startDate, Date enddate, String label, String queryName1, String queryName2)
     {
         Map<String, Object> params = new HashMap<>();
         long numDays = ((DateUtils.truncate(enddate, Calendar.DATE).getTime() - startDate.getTime()) / DateUtils.MILLIS_PER_DAY) + 1;
@@ -148,7 +151,7 @@ public class BillingValidationNotification extends FinanceNotification
         long count = ss.getRowCount();
         if (count > 0)
         {
-            msg.append("<b>Warning: there are " + count + " " + label + " items expected, but not present in invoiced items.</b><p>");
+            msg.append(DOM.B("Warning: there are " + count + " " + label + " items expected, but not present in invoiced items.")).unsafeAppend("<p>");
             ActionURL url = getExecuteQueryUrl(financeContainer, "onprc_billing", queryName1, null);
             url.addParameter("query.param.StartDate", getDateFormat(financeContainer).format(startDate));
             url.addParameter("query.param.EndDate", getDateFormat(financeContainer).format(enddate));
@@ -156,7 +159,7 @@ public class BillingValidationNotification extends FinanceNotification
             url.addParameter("query.sort", "-date,Id");
 
             msg.append(EmailLinks.link("Click here to view them", url));
-            msg.append("<hr>");
+            msg.unsafeAppend("<hr>");
         }
 
         //then find invoiced items not expected
@@ -170,7 +173,7 @@ public class BillingValidationNotification extends FinanceNotification
         long count2 = ss2.getRowCount();
         if (count2 > 0)
         {
-            msg.append("<b>Warning: there are " + count2 + " " + label + " items present in invoiced items, but not expected.</b><p>");
+            msg.append(DOM.B("Warning: there are " + count2 + " " + label + " items present in invoiced items, but not expected.")).unsafeAppend("<p>");
             ActionURL url = getExecuteQueryUrl(financeContainer, "onprc_billing", queryName2, null);
             url.addParameter("query.param.StartDate", getDateFormat(financeContainer).format(startDate));
             url.addParameter("query.param.EndDate", getDateFormat(financeContainer).format(enddate));
@@ -178,7 +181,7 @@ public class BillingValidationNotification extends FinanceNotification
             url.addParameter("query.sort", "-date,Id");
 
             msg.append(EmailLinks.link("Click here to view them", url));
-            msg.append("<hr>");
+            msg.unsafeAppend("<hr>");
         }
     }
 }

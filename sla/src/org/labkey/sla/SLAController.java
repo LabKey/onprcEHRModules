@@ -137,7 +137,7 @@ public class SLAController extends SpringActionController
             else
                 html.unsafeAppend("There are no discrepancies<br>");
 
-            return new HtmlView(html.getHtmlString());
+            return new HtmlView(html);
         }
 
         @Override

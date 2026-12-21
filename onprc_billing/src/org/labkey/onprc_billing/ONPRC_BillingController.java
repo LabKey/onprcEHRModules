@@ -17,10 +17,10 @@
 package org.labkey.onprc_billing;
 
 import org.jetbrains.annotations.NotNull;
-import org.labkey.api.action.MutatingApiAction;
 import org.labkey.api.action.ApiResponse;
 import org.labkey.api.action.ApiSimpleResponse;
 import org.labkey.api.action.ConfirmAction;
+import org.labkey.api.action.MutatingApiAction;
 import org.labkey.api.action.SimpleViewAction;
 import org.labkey.api.action.SpringActionController;
 import org.labkey.api.data.Container;
@@ -36,6 +36,8 @@ import org.labkey.api.query.QueryService;
 import org.labkey.api.security.RequiresPermission;
 import org.labkey.api.security.permissions.ReadPermission;
 import org.labkey.api.security.permissions.UpdatePermission;
+import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 import org.labkey.api.util.URLHelper;
 import org.labkey.api.view.HtmlView;
 import org.labkey.api.view.NavTree;
@@ -161,15 +163,15 @@ public class ONPRC_BillingController extends SpringActionController
         {
             Set<String> ids = DataRegionSelection.getSelected(form.getViewContext(), true);
 
-            StringBuilder msg = new StringBuilder("You have selected " + ids.size() + " billing runs to delete.  This will also delete: <p>");
+            HtmlStringBuilder msg = HtmlStringBuilder.of("You have selected " + ids.size() + " billing runs to delete.  This will also delete: ").unsafeAppend("<p>");
             for (String m : ONPRC_BillingManager.get().deleteBillingRuns(getUser(), getContainer(), ids, true))
             {
-                msg.append(m).append("<br>");
+                msg.append(m).append(HtmlString.BR);
             }
 
-            msg.append("<p>Are you sure you want to do this?");
+            msg.unsafeAppend("<p>").append("Are you sure you want to do this?");
 
-            return new HtmlView(msg.toString());
+            return new HtmlView(msg);
         }
 
         @Override
@@ -195,7 +197,7 @@ public class ONPRC_BillingController extends SpringActionController
         private String _title = null;
 
         @Override
-        public ModelAndView getView(BillingValidationForm form, BindException errors) throws Exception
+        public ModelAndView getView(BillingValidationForm form, BindException errors)
         {
             if (form.getKey() == null)
             {
@@ -212,7 +214,7 @@ public class ONPRC_BillingController extends SpringActionController
 
             if (!n.isAvailable(getContainer()))
             {
-                return new HtmlView("The notification " + form.getKey() + " is not available in this container");
+                return HtmlView.of("The notification " + form.getKey() + " is not available in this container");
             }
 
             _title = n.getName();
