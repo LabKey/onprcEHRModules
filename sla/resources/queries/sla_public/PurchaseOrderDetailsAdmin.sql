@@ -24,7 +24,13 @@ pd.room,
 pd.animalsordered,
 pd.expectedarrivaldate,
 p.confirmationnum,
-p.housingconfirmed,
+-- p.housingconfirmed,
+CASE
+    WHEN p.housingconfirmed = 1 THEN 'Confirmed'
+    WHEN p.housingconfirmed = 2 THEN 'Modified'
+    WHEN p.housingconfirmed = 0 THEN 'Denied'
+    ELSE ''
+END AS housingconfirmed,
 p.orderdate,
 pd.sla_DOB,
 pd.vendorLocation,
