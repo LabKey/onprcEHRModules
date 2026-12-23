@@ -21,7 +21,6 @@ import org.labkey.api.collections.LabKeyCollectors;
 import org.labkey.api.data.ColumnInfo;
 import org.labkey.api.data.DataColumn;
 import org.labkey.api.data.RenderContext;
-import org.labkey.api.util.DOM;
 import org.labkey.api.util.HtmlString;
 import org.labkey.api.util.HtmlStringBuilder;
 import org.labkey.api.view.HttpView;
@@ -58,7 +57,7 @@ public class VetReviewDisplayColumn extends DataColumn
         Object o = getValue(ctx);
         if (o != null)
         {
-            HtmlString asterisk = DOM.createHtmlFragment(
+            HtmlString asterisk = HtmlString.of(
                 SPAN(
                         at(style, "background-color: yellow;"),
                         "**"
