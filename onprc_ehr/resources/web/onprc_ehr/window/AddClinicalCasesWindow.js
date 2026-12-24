@@ -186,8 +186,8 @@ Ext4.define('EHR.window.AddClinicalCasesWindow', {
             requiredVersion: 9.1,
             schemaName: 'study',
             queryName: 'cases',
-            sort: 'Id/curlocation/room_sortValue,Id/curlocation/cage_sortValue,Id',
-            columns: 'Id,Id/curLocation/location,objectid,mostRecentP2,Id/Utilization/use,problemCategories,mostRecentCeg_Plan',
+            sort: 'Id/curlocation/room_sortValue,Id/curlocation/cage_sortValue,Id,problemCategories',
+            columns: 'Id,objectid,mostRecentP2,Id/Utilization/use,problemCategories,dsrowid,mostRecentCeg_Plan',
             filterArray: filterArray,
             scope: this,
             success: this.onSuccess,
@@ -230,8 +230,10 @@ Ext4.define('EHR.window.AddClinicalCasesWindow', {
                 p: null,
                 p2: row.getValue('mostRecentP2'),
                 caseid: row.getValue('objectid'),
+                caseIdentifier:row.getValue('dsrowid'),
                 remark: null,
-                CEG_Plan: row.getValue('mostRecentCeg_Plan'),    //Added: 10-24-2017  R.Blasa
+                caseProblems:row.getValue('problemCategories'),
+                CEG_Plan: row.getValue('mostRecentCeg_Plan'),
                 performedby: this.recordData.performedby,
                 'Id/curLocation/location': row.getValue('Id/curLocation/location')
             };
@@ -239,12 +241,8 @@ Ext4.define('EHR.window.AddClinicalCasesWindow', {
             records.push(this.targetStore.createModel(obj));
         }, this);
 
-        if (this.down('#reviewAnimals').getValue()){
-            this.doReviewAnimals(records, idMap);
-        }
-        else {
-            this.addRecords(records);
-        }
+        //check for dupes
+        this.addRecords(records);
     },
 
     doReviewAnimals: function(caseRecords, idMap){
@@ -366,6 +364,7 @@ Ext4.define('EHR.window.AddClinicalCasesWindow', {
         }
     },
 
+
     addRecords: function(records){
         //check for duplicates
         var ids = [];
@@ -379,96 +378,7 @@ Ext4.define('EHR.window.AddClinicalCasesWindow', {
             }
         }, this);
 
-        if (!duplicateIds.length){
             this.doAddRecords(records);
-        }
-        else {
-            var items = [{
-                html: 'Below are animals with multiple open cases.  For each animal, select the case to review.  Leave blank to skip that animal.',
-                style: 'padding-bottom: 10px;',
-                border: false
-            }];
-
-            duplicateIds = duplicateIds.sort();
-            Ext4.Array.forEach(duplicateIds, function(id){
-                //find matching records
-                var data = [];
-                Ext4.Array.forEach(records, function(r){
-                    if (r.get('Id') == id){
-                        var caseRec = this.caseRecordMap[r.get('caseid')];
-                        LDK.Assert.assertNotEmpty('Unable to find case record', caseRec);
-
-                        data.push({
-                            value: r.get('caseid'),
-                            display: caseRec.getValue(this.caseDisplayField) || this.caseEmptyText,
-                            caseRecord: r
-                        });
-                    }
-                }, this);
-
-                items.push({
-                    xtype: 'combo',
-                    fieldLabel: id,
-                    animalId: id,
-                    width: 400,
-                    queryMode: 'local',
-                    valueField: 'value',
-                    displayField: 'display',
-                    store: {
-                        type: 'store',
-                        fields: ['value', 'display', 'record'],
-                        data: data
-                    }
-                });
-            }, this);
-
-            Ext4.Msg.hide();
-            Ext4.create('Ext.window.Window', {
-                modal: true,
-                title: 'Duplicate Open Cases',
-                bodyStyle: 'padding: 5px',
-                width: 450,
-                items: items,
-                buttons: [{
-                    text: 'Submit',
-                    scope: this,
-                    handler: function(btn){
-                        var win = btn.up('window');
-                        var combos = win.query('combo');
-                        var map = {};
-                        Ext4.Array.forEach(combos, function(c){
-                            map[c.animalId] = c.getValue();
-                        }, this);
-
-                        var nonDupes = [];
-                        Ext4.Array.forEach(records, function(r){
-                            if (!r){
-                                console.log('no record');
-                                return;
-                            }
-
-                            if (map.hasOwnProperty(r.get('Id')) && r.get('caseid') != map[r.get('Id')]){
-                                //no need to actually remove.
-                                //records.remove(r);
-                            }
-                            else {
-                                nonDupes.push(r);
-                            }
-                        }, this);
-
-                        win.close();
-                        this.doAddRecords(nonDupes);
-                    }
-                },{
-                    text: 'Cancel',
-                    scope: this,
-                    handler: function(btn){
-                        btn.up('window').close();
-                        this.close();
-                    }
-                }]
-            }).show();
-        }
     },
 
     doAddRecords: function(records){
