@@ -38,8 +38,29 @@ EHR.model.DataModelManager.registerMetadata('ClinicalRounds_ONPRC', {
                 hidden: true
             },
             CEG_Plan: {
-
                 height: 22
+            },
+            caseProblems: {
+                dataIndex: 'caseProblems',
+                hidden: false,
+                editable: false,
+                userEditable: false,
+                header: 'Master Problems',
+                columnConfig: {
+                    width: 180
+                }
+
+            },
+            caseIdentifier: {
+                hidden: false,
+                dataIndex: 'caseIdentifier',
+                userEditable: false,
+                editable: false,
+                header: 'Case Identifier',
+                columnConfig: {
+                    width: 160
+                }
+
             },
             remark: {
                 hidden: false

@@ -34,6 +34,16 @@
                         <shownInDetailsView>false</shownInDetailsView>
                         <isHidden>true</isHidden>
                     </column>
+                    <column columnName="caseProblems">
+                        <columnTitle>Master Problems</columnTitle>
+                        <isUserEditable>false</isUserEditable>
+                        <isHidden>true</isHidden>
+                    </column>
+                    <column columnName="caseIdentifier">
+                        <columnTitle>Case Identifier</columnTitle>
+                        <isUserEditable>false</isUserEditable>
+                        <isHidden>true</isHidden>
+                    </column>
               </columns>
             </table>
         </tables>
