@@ -29,7 +29,7 @@ EHR.model.DataModelManager.registerMetadata('ClinicalReport_ONPRC', {
             },
             p2: {
                 formEditorConfig: {
-                    xtype: 'ehr-plantextarea'
+                    xtype: 'onprc_ehr-Clinic_p2_Plantextarea'
                 },
                 height: 75
             },

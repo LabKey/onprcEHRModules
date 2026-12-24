@@ -37,6 +37,12 @@ EHR.model.DataModelManager.registerMetadata('ClinicalRounds_ONPRC', {
             p: {
                 hidden: true
             },
+            p2: {
+                formEditorConfig: {
+                    xtype: 'onprc_ehr-Clinic_p2_Plantextarea'
+                },
+                height: 75
+            },
             CEG_Plan: {
 
                 height: 22
