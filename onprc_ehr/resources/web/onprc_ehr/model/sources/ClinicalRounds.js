@@ -38,7 +38,7 @@ EHR.model.DataModelManager.registerMetadata('ClinicalRounds_ONPRC', {
                 hidden: true
             },
             CEG_Plan: {
-                height: 22
+                height: 75
             },
             caseProblems: {
                 dataIndex: 'caseProblems',
@@ -63,7 +63,8 @@ EHR.model.DataModelManager.registerMetadata('ClinicalRounds_ONPRC', {
 
             },
             remark: {
-                hidden: false
+                hidden: false,
+                height: 75
             }
         },
         'study.blood': {
