@@ -93,6 +93,8 @@ Ext4.onReady(function(){
             },{
                 name:  'List of Duplicate Completion Dates',  url: ctx['SSRSServerURL'] +'%2fPrime+Reports%2fCompliance%2fCompliance_Duplicate_CompletedDates&rs:Command=Render'
             },{
+                name:  'Employee Training Requirement Inactive List',  url:  '<%=contextPath%>/query' + container + '/executeQuery.view?schemaName=onprc_ehr_compliancedb&query.queryName=ComplianceEmployee_EndDates'
+            },{
                 name:  'Category/Unit Comparison',  url:  '<%=contextPath%>/query' + container + '/executeQuery.view?schemaName=ehr_compliancedb&query.queryName=complianceEmployeelist_rpt'
             }]
         },{
