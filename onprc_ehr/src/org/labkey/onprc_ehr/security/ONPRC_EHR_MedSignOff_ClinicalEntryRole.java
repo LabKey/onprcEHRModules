@@ -29,7 +29,7 @@ public class ONPRC_EHR_MedSignOff_ClinicalEntryRole extends AbstractRole
 {
     public ONPRC_EHR_MedSignOff_ClinicalEntryRole()
     {
-        super("ONPRC_EHR Research Clinical Entry", "This role is to track which users can edit Research Clinical Entries.",
+        super("ONPRC_EHR Med Sign Off Clinical Entry", "This role is to track which users can edit Med Sign Off Clinical Entries.",
                 ReadPermission.class,
                 InsertPermission.class,
                 UpdatePermission.class,

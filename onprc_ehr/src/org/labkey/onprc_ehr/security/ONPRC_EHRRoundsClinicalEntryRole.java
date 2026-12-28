@@ -29,7 +29,7 @@ public class ONPRC_EHRRoundsClinicalEntryRole extends AbstractRole
 {
     public ONPRC_EHRRoundsClinicalEntryRole()
     {
-        super("ONPRC_EHR Research Clinical Entry", "This role is to track which users can edit Research Clinical Entries.",
+        super("ONPRC_EHR Exam/Cases_Rounds Clinical Entry", "This role is to track which users can edit Exam/Cases, and Clinical Rounds Entries.",
                 ReadPermission.class,
                 InsertPermission.class,
                 UpdatePermission.class,
