@@ -101,7 +101,9 @@ import org.labkey.onprc_ehr.security.ONPRC_EHRCMUMedicationEntryRole;
 import org.labkey.onprc_ehr.security.ONPRC_EHRCMUMedicationAdministrationRole;
 import org.labkey.onprc_ehr.security.ONPRC_EHRCMUMedicationAdministrationPermission;
 import org.labkey.onprc_ehr.security.ONPRC_EHREnvironmentalRole;
-//import org.labkey.onprc_ehr.security.ONPRC_EHRPMICEditRole;
+import org.labkey.onprc_ehr.security.ONPRC_EHRRoundsClinicalEntryRole;
+import org.labkey.onprc_ehr.security.ONPRC_EHR_ResearchClinicalEntryRole;
+import org.labkey.onprc_ehr.security.ONPRC_EHR_MedSignOff_ClinicalEntryRole;
 import org.labkey.onprc_ehr.security.ONPRC_EHRTransferRequestRole;
 import org.labkey.onprc_ehr.table.ONPRC_EHRCustomizer;
 
@@ -149,6 +151,17 @@ public class ONPRC_EHRModule extends ExtendedSimpleModule
 
         //        Added: 4-11-2025 R. Blasa
         RoleManager.registerRole(new ONPRC_EHRCMUMedicationAdministrationRole());
+
+
+        //        Added: 12-29-2026 R. Blasa
+        RoleManager.registerRole(new ONPRC_EHRRoundsClinicalEntryRole());
+
+        //        Added: 12-29-2026 R. Blasa
+        RoleManager.registerRole(new ONPRC_EHR_ResearchClinicalEntryRole());
+
+
+        //        Added: 12-29-2026 R. Blasa
+        RoleManager.registerRole(new ONPRC_EHR_MedSignOff_ClinicalEntryRole());
 
         // register the permissions provider for a restricted issue list
         IssuesListDefService.get().registerRestrictedIssueProvider(new RestrictedIssueProviderImpl());

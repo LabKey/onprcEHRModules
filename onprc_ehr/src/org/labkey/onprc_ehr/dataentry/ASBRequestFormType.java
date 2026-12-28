@@ -23,6 +23,7 @@ import org.labkey.api.ehr.dataentry.RequestForm;
 import org.labkey.api.ehr.dataentry.RequestFormSection;
 import org.labkey.api.module.Module;
 import org.labkey.api.view.template.ClientDependency;
+import org.labkey.onprc_ehr.security.ONPRC_EHR_ResearchClinicalEntryPermission;
 
 import java.util.Arrays;
 
@@ -53,4 +54,13 @@ public class ASBRequestFormType extends RequestForm
             s.addConfigSource("ASB_Services");
         }
     }
+    @Override
+    protected boolean canInsert()
+    {
+        if (!getCtx().getContainer().hasPermission(getCtx().getUser(), ONPRC_EHR_ResearchClinicalEntryPermission.class))
+            return false;
+
+        return super.canInsert();
+    }
+
 }

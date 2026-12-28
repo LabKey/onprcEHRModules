@@ -25,7 +25,7 @@ import org.labkey.api.security.Group;
 import org.labkey.api.security.GroupManager;
 import org.labkey.api.security.permissions.AdminPermission;
 import org.labkey.api.view.template.ClientDependency;
-import org.labkey.security.xml.GroupEnumType;
+import org.labkey.onprc_ehr.security.ONPRC_EHR_ResearchClinicalEntryPermission;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -66,16 +66,13 @@ public class PMICRequestFormType extends RequestForm
     }
 
 
-    //Added: 8-7-2024 R.Blasa
     @Override
-    public boolean isVisible()
+    protected boolean canInsert()
     {
-        Group g = GroupManager.getGroup(getCtx().getContainer(), "Death Entry", GroupEnumType.SITE);
-        if (g != null && getCtx().getUser().isInGroup(g.getUserId()) && !getCtx().getContainer().hasPermission(getCtx().getUser(), AdminPermission.class))
-        {
+        if (!getCtx().getContainer().hasPermission(getCtx().getUser(), ONPRC_EHR_ResearchClinicalEntryPermission.class))
             return false;
-        }
-        return super.isVisible();
+
+        return super.canInsert();
     }
 
 }

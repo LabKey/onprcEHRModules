@@ -26,6 +26,7 @@ import org.labkey.api.ehr.dataentry.WeightFormSection;
 import org.labkey.onprc_ehr.dataentry.DrugAdministrationFormSection;
 import org.labkey.api.module.Module;
 import org.labkey.api.view.template.ClientDependency;
+import org.labkey.onprc_ehr.security.ONPRC_EHR_ResearchClinicalEntryPermission;
 
 import java.util.Arrays;
 import java.util.List;
@@ -88,5 +89,14 @@ public class AuxProcedureFormType extends TaskForm
         defaultButtons.add("BULK_BLOOD_DRAW");
 
         return defaultButtons;
+    }
+
+    @Override
+    protected boolean canInsert()
+    {
+        if (!getCtx().getContainer().hasPermission(getCtx().getUser(), ONPRC_EHR_ResearchClinicalEntryPermission.class))
+            return false;
+
+        return super.canInsert();
     }
 }
