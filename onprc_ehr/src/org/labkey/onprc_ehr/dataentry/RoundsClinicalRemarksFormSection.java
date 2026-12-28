@@ -28,7 +28,6 @@ public class RoundsClinicalRemarksFormSection extends SimpleFormSection
 {
     public RoundsClinicalRemarksFormSection(String label, EHRService.FORM_SECTION_LOCATION location)
     {
-//        super("study", "Clinical Remarks", label, "onprc_ehr-roundsremarksgridpanel", location);
         super("study", "Clinical Remarks", label, "onprc_ehr-roundsremarksgridpanel", location);
         addClientDependency(ClientDependency.supplierFromPath("ehr/plugin/ClinicalObservationsCellEditing.js"));
         addClientDependency(ClientDependency.supplierFromPath("ehr/panel/ClinicalRemarkPanel.js"));

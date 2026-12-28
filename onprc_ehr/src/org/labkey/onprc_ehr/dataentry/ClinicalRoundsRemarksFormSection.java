@@ -38,7 +38,7 @@ public class ClinicalRoundsRemarksFormSection extends RoundsClinicalRemarksFormS
         super("Remarks", location);
         setConfigSources(Collections.singletonList("Task"));
 
-        addClientDependency(ClientDependency.supplierFromPath("ehr/window/AddClinicalCasesWindow.js"));
+        addClientDependency(ClientDependency.supplierFromPath("onprc_ehr/window/AddClinicalCasesWindow.js"));
 
         _showLocation = true;
     }
