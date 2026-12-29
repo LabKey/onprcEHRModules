@@ -34,6 +34,7 @@ public class ONPRC_EHRRoundsClinicalEntryRole extends AbstractRole
                 InsertPermission.class,
                 UpdatePermission.class,
                 DeletePermission.class,
+                EHRDataEntryPermission.class,
                 ONPRC_EHRRoundsClinicalEntryPermission.class
         );
     }
