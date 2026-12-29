@@ -82,16 +82,5 @@ public class MedSignoffFormType extends TaskForm
         return super.canInsert();
     }
 
-    //Modified: 12-11-2025  R.Blasa
-    @Override
-    public boolean isVisible()
-    {
-        Group g = GroupManager.getGroup(getCtx().getContainer(), "Clinical Entry", GroupEnumType.SITE);
-        if (g != null && getCtx().getUser().isInGroup(g.getUserId()) && !getCtx().getContainer().hasPermission(getCtx().getUser(), AdminPermission.class))
-        {
-            return false;
-        }
 
-        return super.isVisible();
-    }
 }
