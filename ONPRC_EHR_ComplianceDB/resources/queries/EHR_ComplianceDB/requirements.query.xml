@@ -14,6 +14,10 @@
                         <columnTitle>Requirement Name</columnTitle>
                         <url>/onprc_ehr_compliancedb/ONPRC/Admin/Compliance/requirementDetails.view?requirementname=${requirementname}</url>
                     </column>
+                    <column columnName="type">
+                        <columnTitle>Requirement Type</columnTitle>
+                       <nullable>false</nullable>
+                    </column>
                 </columns>
             </table>
         </tables>
