@@ -35,7 +35,7 @@ public class ONPRC_EHR_MedSignOff_ClinicalEntryRole extends AbstractRole
                 UpdatePermission.class,
                 DeletePermission.class,
                 EHRDataEntryPermission.class,
-                ONPRC_EHRRoundsClinicalEntryPermission.class
+                ONPRC_EHR_MedSignOff_ClinicalEntryPermission.class
         );
     }
 
