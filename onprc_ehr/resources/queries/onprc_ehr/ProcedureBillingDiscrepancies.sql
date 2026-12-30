@@ -1,3 +1,4 @@
+/*Update removed 2 field At Requestor ask*/
 PARAMETERS(StartDate TIMESTAMP, EndDate TIMESTAMP)
 
 WITH ChargeAssignments AS (
