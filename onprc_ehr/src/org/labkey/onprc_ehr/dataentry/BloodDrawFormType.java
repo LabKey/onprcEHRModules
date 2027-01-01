@@ -23,6 +23,7 @@ import org.labkey.api.ehr.dataentry.FormSection;
 import org.labkey.api.ehr.dataentry.TaskForm;
 import org.labkey.api.ehr.dataentry.TaskFormSection;
 import org.labkey.api.ehr.dataentry.WeightFormSection;
+import org.labkey.api.ehr.security.EHRClinicalEntryPermission;
 import org.labkey.api.module.Module;
 import org.labkey.api.view.template.ClientDependency;
 import org.labkey.security.xml.GroupEnumType;
@@ -73,15 +74,13 @@ public class BloodDrawFormType extends TaskForm
     {
         return ClientDependency.supplierFromPath("ehr/window/AddScheduledTreatmentWindow.js");
     }
-    //Added: 1-15-2026  R.Blasa
+
     @Override
-    public boolean isVisible()
+    protected boolean canInsert()
     {
-        Group g = GroupManager.getGroup(getCtx().getContainer(), "Form Clinical Rounds SF", GroupEnumType.SITE);
-        if (g != null && getCtx().getUser().isInGroup(g.getUserId()) && !getCtx().getContainer().hasPermission(getCtx().getUser(), AdminPermission.class))
-        {
+        if (!getCtx().getContainer().hasPermission(getCtx().getUser(), EHRClinicalEntryPermission.class))
             return false;
-        }
-        return super.isVisible();
+
+        return super.canInsert();
     }
 }

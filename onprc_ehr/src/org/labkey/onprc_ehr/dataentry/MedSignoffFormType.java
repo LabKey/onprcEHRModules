@@ -22,7 +22,7 @@ import org.labkey.api.ehr.dataentry.NonStoreFormSection;
 import org.labkey.api.ehr.dataentry.TaskForm;
 import org.labkey.api.ehr.dataentry.TaskFormSection;
 import org.labkey.api.ehr.dataentry.DrugAdministrationFormSection;
-import org.labkey.api.ehr.security.EHRClinicalEntryPermission;
+import org.labkey.onprc_ehr.security.ONPRC_EHR_MedSignOff_ClinicalEntryPermission;
 import org.labkey.api.module.Module;
 import org.labkey.api.module.ModuleLoader;
 import org.labkey.api.security.Group;
@@ -76,22 +76,11 @@ public class MedSignoffFormType extends TaskForm
     @Override
     protected boolean canInsert()
     {
-        if (!getCtx().getContainer().hasPermission(getCtx().getUser(), EHRClinicalEntryPermission.class))
+        if (!getCtx().getContainer().hasPermission(getCtx().getUser(), ONPRC_EHR_MedSignOff_ClinicalEntryPermission.class))
             return false;
 
         return super.canInsert();
     }
 
-    //Modified: 12-11-2025  R.Blasa
-    @Override
-    public boolean isVisible()
-    {
-        Group g = GroupManager.getGroup(getCtx().getContainer(), "Clinical Entry", GroupEnumType.SITE);
-        if (g != null && getCtx().getUser().isInGroup(g.getUserId()) && !getCtx().getContainer().hasPermission(getCtx().getUser(), AdminPermission.class))
-        {
-            return false;
-        }
 
-        return super.isVisible();
-    }
 }
