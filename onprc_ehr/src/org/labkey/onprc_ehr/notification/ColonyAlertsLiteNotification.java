@@ -19,6 +19,8 @@ import org.labkey.api.data.Container;
 import org.labkey.api.module.Module;
 import org.labkey.api.security.User;
 import org.labkey.api.ehr.notification.AbstractEHRNotification;
+import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 
 import java.util.Date;
 
@@ -65,9 +67,9 @@ public class ColonyAlertsLiteNotification extends ColonyAlertsNotification
     }
 
     @Override
-    public String getMessageBodyHTML(Container c, User u)
+    public HtmlString getHtmlBody(Container c, User u)
     {
-        final StringBuilder msg = new StringBuilder();
+        final HtmlStringBuilder msg = HtmlStringBuilder.of();
 
         //Find today's date
         Date now = new Date();
@@ -96,9 +98,9 @@ public class ColonyAlertsLiteNotification extends ColonyAlertsNotification
         //if msg.legnth == 0, notification service wont send the message
         if (!msg.isEmpty())
         {
-            msg.insert(0, "This email contains a series of automatic alerts about the colony.  It was run on: " + getDateFormat(c).format(now) + " at " + AbstractEHRNotification._timeFormat.format(now) + ".<p>");
+            msg.insert(0, HtmlStringBuilder.of("This email contains a series of automatic alerts about the colony.  It was run on: " + getDateFormat(c).format(now) + " at " + AbstractEHRNotification._timeFormat.format(now) + ".").unsafeAppend("<p>").getHtmlString());
         }
 
-        return msg.toString();
+        return msg.getHtmlString();
     }
 }

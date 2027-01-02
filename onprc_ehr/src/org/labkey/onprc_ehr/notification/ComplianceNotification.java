@@ -18,6 +18,8 @@ package org.labkey.onprc_ehr.notification;
 import org.labkey.api.data.Container;
 import org.labkey.api.module.Module;
 import org.labkey.api.security.User;
+import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 
 import java.util.Date;
 
@@ -64,15 +66,15 @@ public class ComplianceNotification extends ColonyAlertsNotification
     }
 
     @Override
-    public String getMessageBodyHTML(Container c, User u)
+    public HtmlString getHtmlBody(Container c, User u)
     {
-        StringBuilder msg = new StringBuilder();
+        HtmlStringBuilder msg = HtmlStringBuilder.of();
 
         doAssignmentChecks(c, u, msg);
 //        assignmentsNotAllowed(c, u, msg);  Kollil, 2/12/2023: This warning is removed as per Tkt #9095 request
 //        overlappingProtocolCounts(c, u, msg); Kollil, 2/12/2023: This warning is removed as per Tkt #9095 request
         bloodDrawsOverLimit(c, u, msg, 21);
 
-        return msg.toString();
+        return msg.getHtmlString();
     }
 }

@@ -26,6 +26,8 @@ import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.security.User;
+import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 
 import java.util.Calendar;
 import java.util.Date;
@@ -77,14 +79,14 @@ public class AvailableBloodVolumeNotification extends ColonyAlertsNotification
     }
 
     @Override
-    public String getMessageBodyHTML(Container c, User u)
+    public HtmlString getHtmlBody(Container c, User u)
     {
-        StringBuilder msg = new StringBuilder();
+        HtmlStringBuilder msg = HtmlStringBuilder.of();
         availableBloodCheck(c, u, msg);
-        return msg.toString();
+        return msg.getHtmlString();
     }
 
-    protected void availableBloodCheck(final Container c, User u, final StringBuilder msg)
+    protected void availableBloodCheck(final Container c, User u, final HtmlStringBuilder msg)
     {
         Calendar cal = Calendar.getInstance();
         cal.add(Calendar.HOUR, -1);
@@ -94,7 +96,7 @@ public class AvailableBloodVolumeNotification extends ColonyAlertsNotification
 
         if (ti == null)
         {
-            msg.append("<b>ERROR: Unable to access onprc_ehr.AvailableBloodVolume table.</b><br>\n");
+            msg.unsafeAppend("<b>ERROR: Unable to access onprc_ehr.AvailableBloodVolume table.</b><br>\n");
             return;
         }
 
@@ -104,15 +106,15 @@ public class AvailableBloodVolumeNotification extends ColonyAlertsNotification
 
         if (count > 0)
         {
-            msg.append("<b>WARNING: The available blood volume data from Mathematica is stale (last updated more than 1 hour ago).</b><br>\n");
-            msg.append("<p>View ").append(EmailLinks.link("onprc_ehr.AvailableBloodVolume", getExecuteQueryUrl(c, "onprc_ehr", "AvailableBloodVolume", null))).append(".</p>\n");
-            msg.append("<br>");
+            msg.unsafeAppend("<b>WARNING: The available blood volume data from Mathematica is stale (last updated more than 1 hour ago).</b><br>\n");
+            msg.unsafeAppend("<p>View ").append(EmailLinks.link("onprc_ehr.AvailableBloodVolume", getExecuteQueryUrl(c, "onprc_ehr", "AvailableBloodVolume", null))).unsafeAppend(".</p>\n");
+            msg.unsafeAppend("<br>");
         }
         else
         {
-            msg.append("<b>OK:</b> The available blood volume data from Mathematica is current (updated within the last hour).<br>\n");
-            msg.append("<p>View ").append(EmailLinks.link("onprc_ehr.AvailableBloodVolume", getExecuteQueryUrl(c, "onprc_ehr", "AvailableBloodVolume", null))).append(".</p>\n");
-            msg.append("<br>");
+            msg.unsafeAppend("<b>OK:</b> The available blood volume data from Mathematica is current (updated within the last hour).<br>\n");
+            msg.unsafeAppend("<p>View ").append(EmailLinks.link("onprc_ehr.AvailableBloodVolume", getExecuteQueryUrl(c, "onprc_ehr", "AvailableBloodVolume", null))).unsafeAppend(".</p>\n");
+            msg.unsafeAppend("<br>");
         }
     }
 }

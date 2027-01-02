@@ -18,6 +18,8 @@ package org.labkey.onprc_ehr.notification;
 import org.labkey.api.data.Container;
 import org.labkey.api.module.Module;
 import org.labkey.api.security.User;
+import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 
 import java.util.Date;
 
@@ -63,12 +65,12 @@ public class HousingTransferNotification extends ColonyAlertsNotification
     }
 
     @Override
-    public String getMessageBodyHTML(Container c, User u)
+    public HtmlString getHtmlBody(Container c, User u)
     {
-        StringBuilder msg = new StringBuilder();
+        HtmlStringBuilder msg = HtmlStringBuilder.of();
 
         housingTransferAlert(c, u, msg);
 
-        return msg.toString();
+        return msg.getHtmlString();
     }
 }

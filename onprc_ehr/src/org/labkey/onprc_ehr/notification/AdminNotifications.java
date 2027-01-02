@@ -25,16 +25,26 @@ import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.security.User;
-import org.labkey.api.util.PageFlowUtil;
 import org.labkey.api.data.ColumnInfo;
 import org.labkey.api.data.Results;
 import org.labkey.api.data.ResultsImpl;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.labkey.api.util.DOM.Renderable;
+import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 import org.labkey.api.view.ActionURL;
+
+import static org.labkey.api.util.DOM.Attribute.style;
+import static org.labkey.api.util.DOM.B;
+import static org.labkey.api.util.DOM.TD;
+import static org.labkey.api.util.DOM.TR;
+import static org.labkey.api.util.DOM.at;
 
 /**
  * User: bimber
@@ -79,22 +89,22 @@ public class AdminNotifications extends ColonyAlertsNotification
     }
 
     @Override
-    public String getMessageBodyHTML(Container c, User u)
+    public HtmlString getHtmlBody(Container c, User u)
     {
-        StringBuilder msg = new StringBuilder();
+        HtmlStringBuilder msg = HtmlStringBuilder.of();
 
         //Find today's date
         Date now = new Date();
-        msg.append("This email contains Admin alerts. It was run on: " + getDateFormat(c).format(now) + " at " + _timeFormat.format(now) + "<br><br><p>");
+        msg.append("This email contains Admin alerts. It was run on: ").append(getDateFormat(c).format(now)).append(" at ").append(_timeFormat.format(now)).unsafeAppend("<br><br><p>");
 
         MedsEndDateAlert(c, u, msg, new Date());
-        return msg.toString();
+        return msg.getHtmlString();
     }
 
-    private void MedsEndDateAlert(Container c, User u, final StringBuilder msg, final Date maxDate)
+    private void MedsEndDateAlert(Container c, User u, final HtmlStringBuilder msg, final Date maxDate)
     {
         if (QueryService.get().getUserSchema(u, c, "onprc_ehr") == null) {
-            msg.append("<b>Warning: The study schema has not been enabled in this folder, so the alert cannot run!<p><hr>");
+            msg.unsafeAppend("<b>Warning: The study schema has not been enabled in this folder, so the alert cannot run!<p><hr>");
             return;
         }
 
@@ -103,7 +113,7 @@ public class AdminNotifications extends ColonyAlertsNotification
         TableSelector ts = new TableSelector(ti, null, new Sort("date"));
         long count = ts.getRowCount();
         if (count == 0) {
-            msg.append("No treatment orders found with missing end date except the following approved list:" +
+            msg.unsafeAppend("No treatment orders found with missing end date except the following approved list:" +
                     " <br>1. E-85760 (Medroxyprogesterone injectable 150mg/ml) " +
                     " <br>2. E-Y7735 (Diet - Weekly Multivitamin)" +
                     " <br>3. E-X0500 (Diet, L-Phyto (Low-phytoestrogen)) " +
@@ -114,9 +124,9 @@ public class AdminNotifications extends ColonyAlertsNotification
         else if (count > 0)
         {
             //Display the report link on the notification page
-            msg.append("<br>" + count + " treatment order(s) found with missing end dates. ");
-            msg.append(EmailLinks.link("Click here to view the Medications/Diets in a grid view", getExecuteQueryUrl(c, "onprc_ehr", "MedsEndDateAlert", null)) + "\n");
-            msg.append("<hr>");
+            msg.unsafeAppend("<br>").append(count).append(" treatment order(s) found with missing end dates. ");
+            msg.append(EmailLinks.link("Click here to view the Medications/Diets in a grid view", getExecuteQueryUrl(c, "onprc_ehr", "MedsEndDateAlert", null))).append("\n");
+            msg.unsafeAppend("<hr>");
 
             //Display the report in the email
             Set<FieldKey> columns = new HashSet<>();
@@ -143,38 +153,16 @@ public class AdminNotifications extends ColonyAlertsNotification
             final Map<FieldKey, ColumnInfo> colMap = QueryService.get().getColumns(ti, columns);
             TableSelector ts2 = new TableSelector(ti, colMap.values(), null, new Sort("date"));
 
-            // Table header
-
-            msg.append("<table border=1 style='border-collapse: collapse; border: 1px solid black;'>");
-            msg.append("<tr bgcolor = " + '"' + "#00FF7F" + '"' + "style='font-weight: bold;'>");
-            msg.append("<td> Id </td><td> Begin Date </td><td> End Date </td><td> Frequency </td><td> Times </td><td> Charge To </td><td> Treatment </td><td> Volume </td><td> Concentration </td><td> Amount </td><td> Route </td><td> Ordered By </td><td> Remark </td><td> Reason </td><td> Modified By </td><td> Modified Date </td><td> Category </td><td> QCState </td><td> Task Id </td></tr>");
-
+            final List<Renderable> rows = new ArrayList<>();
             ts2.forEach(object -> {
                 Results rs = new ResultsImpl(object, colMap);
                 ActionURL url = getParticipantURL(c, rs.getString("Id"));
 
-                msg.append("<td style='border: 1px solid black;'><b> " + EmailLinks.link(rs.getString("Id"), url) + " </b></td>\n");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("date")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("enddate")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("frequency")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("treatmentTimes")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("project")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("code")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("volumewithunits")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("concentrationwithunits")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("amountwithunits")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("route")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("performedby")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("remark")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("reason")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("modifiedby")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("modified")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("category")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("qcstate")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("taskid")) + "</a> </b></td>\n");
-                msg.append("</tr>");
+                rows.add(TR(TD(at(style, CELL_BORDER), B(EmailLinks.link(rs.getString("Id"), url))),
+                    borderedCells(rs, "date", "enddate", "frequency", "treatmentTimes", "project", "code", "volumewithunits", "concentrationwithunits", "amountwithunits", "route", "performedby", "remark", "reason", "modifiedby", "modified", "category", "qcstate", "taskid")));
             });
-            msg.append("</table>");
+
+            msg.append(colorHeaderTable(TABLE_STYLE + " " + CELL_BORDER, "#00FF7F", List.of("Id", "Begin Date", "End Date", "Frequency", "Times", "Charge To", "Treatment", "Volume", "Concentration", "Amount", "Route", "Ordered By", "Remark", "Reason", "Modified By", "Modified Date", "Category", "QCState", "Task Id"), rows));
         }
 
     }

@@ -32,13 +32,22 @@ import org.labkey.api.util.PageFlowUtil;
 import org.labkey.api.data.ColumnInfo;
 import org.labkey.api.data.Results;
 import org.labkey.api.data.ResultsImpl;
+import org.labkey.api.ldk.notification.EmailTables;
+import org.labkey.api.util.DOM.Renderable;
+import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import static org.labkey.api.util.DOM.TD;
+import static org.labkey.api.util.DOM.TR;
 
 /**
  * User: bimber
@@ -83,19 +92,19 @@ public class UnoccupiedRoomsNotification extends ColonyAlertsNotification
     }
 
     @Override
-    public String getMessageBodyHTML(Container c, User u)
+    public HtmlString getHtmlBody(Container c, User u)
     {
-        StringBuilder msg = new StringBuilder();
+        HtmlStringBuilder msg = HtmlStringBuilder.of();
 
         unoccupiedNHPRooms(c, u, msg);
 
         unoccupiedSLARooms(c, u, msg);
 
-        return msg.toString();
+        return msg.getHtmlString();
     }
 
 
-    private void unoccupiedNHPRooms(Container c, User u, final StringBuilder msg)
+    private void unoccupiedNHPRooms(Container c, User u, final HtmlStringBuilder msg)
     {
         TableInfo ti = getEHRLookupsSchema(c, u).getTable("rooms", null , true, true);
         assert ti instanceof AbstractTableInfo;
@@ -120,24 +129,23 @@ public class UnoccupiedRoomsNotification extends ColonyAlertsNotification
         }
         else
         {
-            msg.append("<b>Unoccupied NHP Locations:</b><br>\n");
-            msg.append("<table border=1 style='border-collapse: collapse;'>");
-            msg.append("<tr style='font-weight: bold;'><td>Building</td><td>Room</td></tr>");
+            msg.unsafeAppend("<b>Unoccupied NHP Locations:</b><br>\n");
+            final List<Renderable> rows = new ArrayList<>();
 
             ts.forEach(new Selector.ForEachBlock<>()
             {
                 @Override
                 public void exec(ResultSet rs) throws SQLException
                 {
-                    msg.append("<tr><td>" + (rs.getString("building") == null ? "" : rs.getString("building")) + "</td><td>" + rs.getString("room") + "</td></tr>");
+                    rows.add(TR(TD(rs.getString("building")), TD(rs.getString("room"))));
                 }
             });
 
-            msg.append("</table>");
+            msg.append(EmailTables.bordered(List.of("Building", "Room"), rows));
         }
     }
 
-    private void unoccupiedSLARooms(Container c, User u, final StringBuilder msg)
+    private void unoccupiedSLARooms(Container c, User u, final HtmlStringBuilder msg)
     {
          /*****************************
          //SLA Unoccupied Locations//
@@ -169,9 +177,8 @@ public class UnoccupiedRoomsNotification extends ColonyAlertsNotification
         }
         else
         {
-            msg.append("<br><br><br><b>Unoccupied SLA Locations:</b><br><br>\n");
-            msg.append("<table border=1 style='border-collapse: collapse;'>");
-            msg.append("<tr style='font-weight: bold;'><td>Building</td><td>Room</td></tr>");
+            msg.unsafeAppend("<br><br><br><b>Unoccupied SLA Locations:</b><br><br>\n");
+            final List<Renderable> rows = new ArrayList<>();
 
             ts.forEach(new Selector.ForEachBlock<>()
             {
@@ -179,14 +186,11 @@ public class UnoccupiedRoomsNotification extends ColonyAlertsNotification
                 public void exec(ResultSet object) throws SQLException
                 {
                     Results rs = new ResultsImpl(object, colMap);
-                    msg.append("<tr>");
-                    msg.append("<td>" + (rs.getString("building") == null ? PageFlowUtil.filter("") : PageFlowUtil.filter(rs.getString("building"))) + "</td>");
-                    msg.append("<td>" + PageFlowUtil.filter(rs.getString("room")) + "</td>");
-                    msg.append("</tr>");
+                    rows.add(TR(textCells(rs, "building", "room")));
                 }
             });
 
-            msg.append("</table>");
+            msg.append(EmailTables.bordered(List.of("Building", "Room"), rows));
 
 
         }

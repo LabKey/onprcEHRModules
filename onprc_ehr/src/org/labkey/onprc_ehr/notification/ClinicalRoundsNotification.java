@@ -25,17 +25,26 @@ import org.labkey.api.data.SimpleFilter;
 import org.labkey.api.data.Sort;
 import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
+import org.labkey.api.ldk.notification.EmailTables;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.security.User;
+import org.labkey.api.util.DOM.Renderable;
+import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import static org.labkey.api.util.DOM.TD;
+import static org.labkey.api.util.DOM.TR;
 
 /**
  * User: bimber
@@ -80,9 +89,9 @@ public class ClinicalRoundsNotification extends ColonyAlertsNotification
     }
 
     @Override
-    public String getMessageBodyHTML(Container c, User u)
+    public HtmlString getHtmlBody(Container c, User u)
     {
-        StringBuilder msg = new StringBuilder();
+        HtmlStringBuilder msg = HtmlStringBuilder.of();
 
         //Edited by Kollil: 12/18/23
         //Removing this warning per request. Please check tkt # 10276 for details.
@@ -90,10 +99,10 @@ public class ClinicalRoundsNotification extends ColonyAlertsNotification
         animalsWithoutRounds(c, u, msg);
         //animalsWithoutVetReview(c, u, msg);
 
-        return msg.toString();
+        return msg.getHtmlString();
     }
 
-    protected void animalsWithoutRounds(final Container c, User u, final StringBuilder msg)
+    protected void animalsWithoutRounds(final Container c, User u, final HtmlStringBuilder msg)
     {
         SimpleFilter filter = new SimpleFilter(FieldKey.fromString("daysSinceLastRounds"), 0, CompareType.GT);
         filter.addCondition(FieldKey.fromString("isActive"), true, CompareType.EQUAL);
@@ -114,9 +123,8 @@ public class ClinicalRoundsNotification extends ColonyAlertsNotification
         long count = ts.getRowCount();
         if (count > 0)
         {
-            msg.append("<b>WARNING: There are " + count + " active cases that do not have obs entered today.</b><br>");
-            msg.append("<table border=1 style='border-collapse: collapse;'>");
-            msg.append("<tr style='font-weight: bold;'><td>Room</td><td>Cage</td><td>Id</td><td>Assigned Vet</td><td>Problem(s)</td><td>Days Since Last Rounds</td></tr>");
+            msg.unsafeAppend("<b>WARNING: There are ").append(count).unsafeAppend(" active cases that do not have obs entered today.</b><br>");
+            final List<Renderable> rows = new ArrayList<>();
 
             ts.forEach(new Selector.ForEachBlock<>()
             {
@@ -124,28 +132,25 @@ public class ClinicalRoundsNotification extends ColonyAlertsNotification
                 public void exec(ResultSet object) throws SQLException
                 {
                     Results rs = new ResultsImpl(object, cols);
-                    msg.append("<tr>");
-                    msg.append("<td>" + safeAppend(rs.getString(FieldKey.fromString("Id/curLocation/room")), "None") + "</td>");
-                    msg.append("<td>" + safeAppend(rs.getString(FieldKey.fromString("Id/curLocation/cage")), "") + "</td>");
-                    msg.append("<td>" + rs.getString(FieldKey.fromString("Id")) + "</td>");
-                    msg.append("<td>" + safeAppend(rs.getString(FieldKey.fromString("assignedvet/DisplayName")), "None") + "</td>");
-                    msg.append("<td>" + safeAppend(rs.getString(FieldKey.fromString("allProblemCategories")), "None") + "</td>");
-                    msg.append("<td>" + safeAppend(rs.getString(FieldKey.fromString("daysSinceLastRounds")), "") + "</td>");
-                    msg.append("</tr>");
+                    String room = rs.getString(FieldKey.fromString("Id/curLocation/room"));
+                    String vet = rs.getString(FieldKey.fromString("assignedvet/DisplayName"));
+                    String problems = rs.getString(FieldKey.fromString("allProblemCategories"));
+                    rows.add(TR(
+                        TD(room == null ? "None" : room),
+                        TD(rs.getString(FieldKey.fromString("Id/curLocation/cage"))),
+                        TD(rs.getString(FieldKey.fromString("Id"))),
+                        TD(vet == null ? "None" : vet),
+                        TD(problems == null ? "None" : problems),
+                        TD(rs.getString(FieldKey.fromString("daysSinceLastRounds")))));
                 }
             });
 
-            msg.append("</table>");
-            msg.append("<hr>\n");
+            msg.append(EmailTables.bordered(List.of("Room", "Cage", "Id", "Assigned Vet", "Problem(s)", "Days Since Last Rounds"), rows));
+            msg.unsafeAppend("<hr>\n");
         }
     }
 
-    private String safeAppend(String val, String emptyText)
-    {
-        return val == null ? emptyText : val;
-    }
-
-    protected void animalsWithoutVetReview(final Container c, User u, final StringBuilder msg)
+    protected void animalsWithoutVetReview(final Container c, User u, final HtmlStringBuilder msg)
     {
         SimpleFilter filter = new SimpleFilter(FieldKey.fromString("daysSinceLastVetReview"), 7, CompareType.GT);
         filter.addCondition(FieldKey.fromString("isActive"), true, CompareType.EQUAL);
@@ -165,9 +170,8 @@ public class ClinicalRoundsNotification extends ColonyAlertsNotification
         long count = ts.getRowCount();
         if (count > 0)
         {
-            msg.append("<b>WARNING: There are " + count + " active cases that have not been vet reviewed in the past 7 days.</b><br>");
-            msg.append("<table border=1 style='border-collapse: collapse;'>");
-            msg.append("<tr style='font-weight: bold;'><td>Room</td><td>Cage</td><td>Id</td><td>Assigned Vet</td><td>Problem(s)</td><td>Days Since last Vet Review</td></tr>");
+            msg.unsafeAppend("<b>WARNING: There are ").append(count).unsafeAppend(" active cases that have not been vet reviewed in the past 7 days.</b><br>");
+            final List<Renderable> rows = new ArrayList<>();
 
             ts.forEach(new Selector.ForEachBlock<>()
             {
@@ -175,19 +179,21 @@ public class ClinicalRoundsNotification extends ColonyAlertsNotification
                 public void exec(ResultSet object) throws SQLException
                 {
                     Results rs = new ResultsImpl(object, cols);
-                    msg.append("<tr>");
-                    msg.append("<td>" + safeAppend(rs.getString(FieldKey.fromString("Id/curLocation/room")), "None") + "</td>");
-                    msg.append("<td>" + safeAppend(rs.getString(FieldKey.fromString("Id/curLocation/cage")), "") + "</td>");
-                    msg.append("<td>" + rs.getString(FieldKey.fromString("Id")) + "</td>");
-                    msg.append("<td>" + safeAppend(rs.getString(FieldKey.fromString("assignedvet/DisplayName")), "None") + "</td>");
-                    msg.append("<td>" + safeAppend(rs.getString(FieldKey.fromString("allProblemCategories")), "None") + "</td>");
-                    msg.append("<td>" + safeAppend(rs.getString(FieldKey.fromString("daysSinceLastVetReview")), "") + "</td>");
-                    msg.append("</tr>");
+                    String room = rs.getString(FieldKey.fromString("Id/curLocation/room"));
+                    String vet = rs.getString(FieldKey.fromString("assignedvet/DisplayName"));
+                    String problems = rs.getString(FieldKey.fromString("allProblemCategories"));
+                    rows.add(TR(
+                        TD(room == null ? "None" : room),
+                        TD(rs.getString(FieldKey.fromString("Id/curLocation/cage"))),
+                        TD(rs.getString(FieldKey.fromString("Id"))),
+                        TD(vet == null ? "None" : vet),
+                        TD(problems == null ? "None" : problems),
+                        TD(rs.getString(FieldKey.fromString("daysSinceLastVetReview")))));
                 }
             });
 
-            msg.append("</table>");
-            msg.append("<hr>\n");
+            msg.append(EmailTables.bordered(List.of("Room", "Cage", "Id", "Assigned Vet", "Problem(s)", "Days Since last Vet Review"), rows));
+            msg.unsafeAppend("<hr>\n");
         }
     }
 }

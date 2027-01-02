@@ -18,6 +18,8 @@ package org.labkey.onprc_ehr.notification;
 import org.labkey.api.data.Container;
 import org.labkey.api.module.Module;
 import org.labkey.api.security.User;
+import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 
 import java.util.Date;
 
@@ -64,9 +66,9 @@ public class ColonyMgmtNotification extends ColonyAlertsNotification
     }
 
     @Override
-    public String getMessageBodyHTML(Container c, User u)
+    public HtmlString getHtmlBody(Container c, User u)
     {
-        final StringBuilder msg = new StringBuilder();
+        final HtmlStringBuilder msg = HtmlStringBuilder.of();
 
         //Find today's date
         Date now = new Date();
@@ -91,9 +93,9 @@ public class ColonyMgmtNotification extends ColonyAlertsNotification
         //only send if there are alerts
         if (!msg.isEmpty())
         {
-            msg.insert(0, "This email contains a series of automatic alerts for colony management and husbandry.  It was run on: " + getDateFormat(c).format(now) + " at " + _timeFormat.format(now) + ".<p>");
+            msg.insert(0, HtmlStringBuilder.of("This email contains a series of automatic alerts for colony management and husbandry.  It was run on: " + getDateFormat(c).format(now) + " at " + _timeFormat.format(now) + ".").unsafeAppend("<p>").getHtmlString());
         }
 
-        return msg.toString();
+        return msg.getHtmlString();
     }
 }

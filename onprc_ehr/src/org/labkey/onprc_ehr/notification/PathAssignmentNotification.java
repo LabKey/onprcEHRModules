@@ -27,13 +27,23 @@ import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.security.User;
-import org.labkey.api.util.PageFlowUtil;
+import org.labkey.api.util.DOM.Renderable;
+import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 import org.labkey.api.view.ActionURL;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import static org.labkey.api.util.DOM.Attribute.bgcolor;
+import static org.labkey.api.util.DOM.B;
+import static org.labkey.api.util.DOM.TD;
+import static org.labkey.api.util.DOM.TR;
+import static org.labkey.api.util.DOM.at;
 
 /**
  * Created by kollil on 10/24/2019.
@@ -78,13 +88,13 @@ public class PathAssignmentNotification extends ColonyAlertsNotification
     }
 
     @Override
-    public String getMessageBodyHTML(Container c, User u)
+    public HtmlString getHtmlBody(Container c, User u)
     {
-        StringBuilder msg = new StringBuilder();
+        HtmlStringBuilder msg = HtmlStringBuilder.of();
 
         pathAssignmentAlert(c, u, msg);
 
-        return msg.toString();
+        return msg.getHtmlString();
     }
 
     /**
@@ -92,11 +102,11 @@ public class PathAssignmentNotification extends ColonyAlertsNotification
      * a. Query:    Assignment date = within the last 35 days, with 'projected release condition' = Terminal
      * b. Report:   Table with columns as attached (I created a custom view as an example, but you can include whatever info is relevant)
      **/
-    private void pathAssignmentAlert(Container c, User u, final StringBuilder msg)
+    private void pathAssignmentAlert(Container c, User u, final HtmlStringBuilder msg)
     {
         if (QueryService.get().getUserSchema(u, c, "study") == null)
         {
-            msg.append("<b>Warning: The study schema has not been enabled in this folder, so the alert cannot run!<p><hr>");
+            msg.unsafeAppend("<b>Warning: The study schema has not been enabled in this folder, so the alert cannot run!<p><hr>");
             return;
         }
         //assignments query
@@ -107,16 +117,16 @@ public class PathAssignmentNotification extends ColonyAlertsNotification
         //Get num of rows
         if (count > 0)
         {
-            msg.append("<b>" + count + " assignments found with projected release condition = Terminal in the last 35 days:</b>");
+            msg.unsafeAppend("<b>").append(count).unsafeAppend(" assignments found with projected release condition = Terminal in the last 35 days:</b>");
             ActionURL url = getExecuteQueryUrl(c, "study", "pathAssignmentData", null);
             url.addParameter("query.containerFilterName", "AllFolders");
-            msg.append("<p>" + EmailLinks.link("Click here to view the assignments in PRIME", url) + "</p>\n");
-            msg.append("<hr>");
+            msg.unsafeAppend("<p>").append(EmailLinks.link("Click here to view the assignments in PRIME", url)).unsafeAppend("</p>\n");
+            msg.unsafeAppend("<hr>");
         }
         else
         {
-            msg.append("<b> There are no assignments found with projected release condition = Terminal in the last 35 days </b>");
-            msg.append("<hr>");
+            msg.unsafeAppend("<b> There are no assignments found with projected release condition = Terminal in the last 35 days </b>");
+            msg.unsafeAppend("<hr>");
         }
 
         //Display the daily report in the email
@@ -139,31 +149,17 @@ public class PathAssignmentNotification extends ColonyAlertsNotification
             final Map<FieldKey, ColumnInfo> colMap = QueryService.get().getColumns(ti, columns);
             TableSelector ts2 = new TableSelector(ti, colMap.values(), null, null);
 
-            msg.append("<hr><b>Assignments:</b><br><br>\n");
-            msg.append("<table border=1 style='border-collapse: collapse;'>");
-            msg.append("<tr bgcolor = " + '"' + "#FFD700" + '"' + "style='font-weight: bold;'>");
-            msg.append("<td>Id </td><td>Sex </td><td>Age (Years, Rounded) </td><td>Center Project </td><td>Investigator </td><td>Title </td><td>Assign Date </td><td>Release Date </td><td>Projected Release Date </td><td>Projected Release Condition </td><td>Condition At Assignment </td><td>Condition At Release </td></tr>");
-
+            msg.unsafeAppend("<hr><b>Assignments:</b><br><br>\n");
+            final List<Renderable> rows = new ArrayList<>();
             ts2.forEach(object -> {
                 Results rs = new ResultsImpl(object, colMap);
                 ActionURL url = getParticipantURL(c, rs.getString("Id"));
 
-                msg.append("<tr bgcolor = " + '"' + "#FFFACD" + '"' + ">");
-                msg.append("<td><b> " + EmailLinks.link(rs.getString("Id"), url) + " </b></td>\n");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("Sex")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("AgeInYearsRounded")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("project")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("Investigator")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("Title")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("date")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("enddate")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("projectedRelease")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("projectedReleaseCondition")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("assigncondition")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("releasecondition")) + "</td>");
-                msg.append("</tr>");
+                rows.add(TR(at(bgcolor, "#FFFACD"), TD(B(EmailLinks.link(rs.getString("Id"), url))),
+                    textCells(rs, "Sex", "AgeInYearsRounded", "project", "Investigator", "Title", "date", "enddate", "projectedRelease", "projectedReleaseCondition", "assigncondition", "releasecondition")));
             });
-            msg.append("</table>");
+
+            msg.append(colorHeaderTable("#FFD700", List.of("Id", "Sex", "Age (Years, Rounded)", "Center Project", "Investigator", "Title", "Assign Date", "Release Date", "Projected Release Date", "Projected Release Condition", "Condition At Assignment", "Condition At Release"), rows));
         }
     }
 }

@@ -31,16 +31,25 @@ import org.labkey.api.security.User;
 import org.labkey.api.util.PageFlowUtil;
 import org.labkey.api.ehr.notification.AbstractEHRNotification;
 import org.labkey.api.ldk.notification.EmailLinks;
+import org.labkey.api.util.DOM.Renderable;
+import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 import org.labkey.api.view.ActionURL;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+
+import static org.labkey.api.util.DOM.TABLE;
+import static org.labkey.api.util.DOM.TD;
+import static org.labkey.api.util.DOM.TR;
 
 /**
  * User: bimber
@@ -85,24 +94,24 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
     }
 
     @Override
-    public String getMessageBodyHTML(Container c, User u)
+    public HtmlString getHtmlBody(Container c, User u)
     {
-        StringBuilder sb = new StringBuilder();
+        HtmlStringBuilder msg = HtmlStringBuilder.of();
         Date now = new Date();
-        sb.append("This email contains a series of alerts and warnings about routine and preventative care due for the colony.  It was run on: " + getDateFormat(c).format(now) + " at " + AbstractEHRNotification._timeFormat.format(now) + ".<p>");
+        msg.append("This email contains a series of alerts and warnings about routine and preventative care due for the colony.  It was run on: ").append(getDateFormat(c).format(now)).append(" at ").append(AbstractEHRNotification._timeFormat.format(now)).unsafeAppend(".<p>");
 
-        getTbAlerts(sb, c, u);
-        getPEAlerts(sb, c, u);
-        getAnimalsNotWeightedInPast60Days(sb, c, u);
+        getTbAlerts(msg, c, u);
+        getPEAlerts(msg, c, u);
+        getAnimalsNotWeightedInPast60Days(msg, c, u);
 
         //getVirologyAlerts(sb, c, u);
 
-        return sb.toString();
+        return msg.getHtmlString();
     }
 
-    protected void getTbAlerts(StringBuilder msg, Container c, User u)
+    protected void getTbAlerts(HtmlStringBuilder msg, Container c, User u)
     {
-        msg.append("<b>TB Tests:</b><br><br>\n");
+        msg.unsafeAppend("<b>TB Tests:</b><br><br>\n");
 
         SimpleFilter filter = new SimpleFilter(FieldKey.fromString("MonthsUntilDue"), 0, CompareType.LTE);
         filter.addCondition(FieldKey.fromString("Id/demographics/calculated_status"), "Alive");
@@ -120,17 +129,10 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
             url.addParameter("query.MonthsUntilDue~lte", "0");
             url.addParameter("query.Id/demographics/calculated_status~eq", "Alive");
             url.addParameter("query.flags~isblank", "");
-            msg.append("ALERT: There are " + overdueCount + " animals due for TB testing, and are not excluded from serologic testing.  <b>" + EmailLinks.link("Click here to view them.", url) + "</b><br><br>\n");
-            msg.append("Summary by area:<br>\n");
-            msg.append("<table>");
-            Map<String, Integer> areaMap = getAreaMap(ts, cols);
-            for (String area : areaMap.keySet())
-            {
-                ActionURL newUrl = url.clone().addParameter("query.Id/curLocation/area~eq", area);
-                msg.append("<tr><td>" + PageFlowUtil.filter(area) + ":</td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
-            }
-            msg.append("</table>");
-            msg.append("<br><br>");
+            msg.append("ALERT: There are ").append(overdueCount).unsafeAppend(" animals due for TB testing, and are not excluded from serologic testing.  <b>").append(EmailLinks.link("Click here to view them.", url)).unsafeAppend("</b><br><br>\n");
+            msg.unsafeAppend("Summary by area:<br>\n");
+            msg.append(getAreaTable(getAreaMap(ts, cols), url));
+            msg.unsafeAppend("<br><br>");
         }
 
         SimpleFilter filter2 = new SimpleFilter(FieldKey.fromString("MonthsUntilDue"), 1, CompareType.LTE);
@@ -145,20 +147,13 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
             url.addParameter("query.MonthsUntilDue~lte", "1");
             url.addParameter("query.Id/demographics/calculated_status~eq", "Alive");
             url.addParameter("query.flags~isblank", "");
-            msg.append("WARNING: There are " + warnCount + " animals that will be due for TB testing within the next month, and are not excluded from serologic testing.  <b>" + EmailLinks.link("Click here to view them.", url) + "</b><br><br>\n");
-            msg.append("Summary by area:<br>\n");
-            msg.append("<table>");
-            Map<String, Integer> areaMap = getAreaMap(ts2, cols);
-            for (String area : areaMap.keySet())
-            {
-                ActionURL newUrl = url.clone().addParameter("query.Id/curLocation/area~eq", area);
-                msg.append("<tr><td>" + PageFlowUtil.filter(area) + ":</td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
-            }
-            msg.append("</table>");
-            msg.append("<br><br>");
+            msg.append("WARNING: There are ").append(warnCount).unsafeAppend(" animals that will be due for TB testing within the next month, and are not excluded from serologic testing.  <b>").append(EmailLinks.link("Click here to view them.", url)).unsafeAppend("</b><br><br>\n");
+            msg.unsafeAppend("Summary by area:<br>\n");
+            msg.append(getAreaTable(getAreaMap(ts2, cols), url));
+            msg.unsafeAppend("<br><br>");
         }
 
-        msg.append("<hr>\n");
+        msg.unsafeAppend("<hr>\n");
     }
 
     protected Map<String, Integer> getAreaMap(TableSelector ts, Set<ColumnInfo> cols)
@@ -194,6 +189,17 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
         return areaMap;
     }
 
+    private Renderable getAreaTable(Map<String, Integer> areaMap, ActionURL url)
+    {
+        List<Renderable> rows = new ArrayList<>();
+        for (String area : areaMap.keySet())
+        {
+            ActionURL newUrl = url.clone().addParameter("query.Id/curLocation/area~eq", area);
+            rows.add(TR(TD(area + ":"), TD(EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl))));
+        }
+        return TABLE(rows);
+    }
+
     protected Set<ColumnInfo> appendLocationCols(TableInfo ti)
     {
         Set<ColumnInfo> cols = new LinkedHashSet<>();
@@ -205,9 +211,9 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
         return cols;
     }
 
-    protected void getPEAlerts(StringBuilder msg, Container c, User u)
+    protected void getPEAlerts(HtmlStringBuilder msg, Container c, User u)
     {
-        msg.append("<b>Physical Exams:</b><br><br>\n");
+        msg.unsafeAppend("<b>Physical Exams:</b><br><br>\n");
 
         SimpleFilter filter = new SimpleFilter(FieldKey.fromString("daysUntilNextExam"), 0, CompareType.LTE);
         filter.addCondition(FieldKey.fromString("Id/age/AgeInYears"), 1.0, CompareType.GTE);
@@ -224,17 +230,10 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
             ActionURL url = getExecuteQueryUrl(c, "study", "demographicsPE", null);
             url.addParameter("query.daysUntilNextExam~lte", "0");
             url.addParameter("query.Id/age/ageInYears~gte", "1");
-            msg.append("ALERT: There are " + overdueCount + " animals over 1 yr. old due for Physical Exams.  <b>" + EmailLinks.link("Click here to view them.", url) + "</b><br><br>\n");
-            msg.append("Summary by area:<br>\n");
-            msg.append("<table>");
-            Map<String, Integer> areaMap = getAreaMap(ts, cols);
-            for (String area : areaMap.keySet())
-            {
-                ActionURL newUrl = url.clone().addParameter("query.Id/curLocation/area~eq", area);
-                msg.append("<tr><td>" + PageFlowUtil.filter(area) + ":</td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
-            }
-            msg.append("</table>");
-            msg.append("<br><br>");
+            msg.append("ALERT: There are ").append(overdueCount).unsafeAppend(" animals over 1 yr. old due for Physical Exams.  <b>").append(EmailLinks.link("Click here to view them.", url)).unsafeAppend("</b><br><br>\n");
+            msg.unsafeAppend("Summary by area:<br>\n");
+            msg.append(getAreaTable(getAreaMap(ts, cols), url));
+            msg.unsafeAppend("<br><br>");
         }
 
         SimpleFilter filter2 = new SimpleFilter(FieldKey.fromString("daysUntilNextExam"), 30, CompareType.LTE);
@@ -247,28 +246,21 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
             ActionURL url = getExecuteQueryUrl(c, "study", "demographicsPE", null);
             url.addParameter("query.daysUntilNextExam~lte", "30");
             url.addParameter("query.Id/age/ageInYears~gte", "1");
-            msg.append("WARNING: There are " + warnCount + " animals over 1 yr. old that will be due for Physical Exams within the next 30 days.  <b>" + EmailLinks.link("Click here to view them.", url) + "</b><br><br>\n");
-            msg.append("Summary by area:<br>\n");
-            msg.append("<table>");
-            Map<String, Integer> areaMap = getAreaMap(ts2, cols);
-            for (String area : areaMap.keySet())
-            {
-                ActionURL newUrl = url.clone().addParameter("query.Id/curLocation/area~eq", area);
-                msg.append("<tr><td>" + PageFlowUtil.filter(area) + ":</td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
-            }
-            msg.append("</table>");
-            msg.append("<br><br>");
+            msg.append("WARNING: There are ").append(warnCount).unsafeAppend(" animals over 1 yr. old that will be due for Physical Exams within the next 30 days.  <b>").append(EmailLinks.link("Click here to view them.", url)).unsafeAppend("</b><br><br>\n");
+            msg.unsafeAppend("Summary by area:<br>\n");
+            msg.append(getAreaTable(getAreaMap(ts2, cols), url));
+            msg.unsafeAppend("<br><br>");
         }
 
-        msg.append("<hr>\n");
+        msg.unsafeAppend("<hr>\n");
     }
 
     /**
      * find animals not weighed in the past 60 days
      */
-    protected void getAnimalsNotWeightedInPast60Days(StringBuilder msg, Container c, User u)
+    protected void getAnimalsNotWeightedInPast60Days(HtmlStringBuilder msg, Container c, User u)
     {
-        msg.append("<b>Weights:</b><br><br>\n");
+        msg.unsafeAppend("<b>Weights:</b><br><br>\n");
 
         SimpleFilter filter = new SimpleFilter(FieldKey.fromString("calculated_status"), "Alive");
         //Changed by Kollil, 5/17/21 on Drew's request from 45 to 75 days
@@ -284,29 +276,22 @@ public class RoutineClinicalTestsNotification extends ColonyAlertsNotification
 
         if (count > 0)
         {
-            msg.append("WARNING: There are " + count + " animals in cage locations and have not been weighed in the past 75 days: ");
+            msg.append("WARNING: There are ").append(count).append(" animals in cage locations and have not been weighed in the past 75 days: ");
             ActionURL url = getExecuteQueryUrl(c, "study", "Demographics", "By Location");
             url.addParameter("query.Id/MostRecentWeight/DaysSinceWeight~gt", "75");
             url.addParameter("query.calculated_status~eq", "Alive");
             url.addParameter("query.Id/curLocation/Room/housingType/value~eq", "Cage Location");
-            msg.append("<b>").append(EmailLinks.link("Click here to view them.", url)).append("</b><br><br>\n");
+            msg.unsafeAppend("<b>").append(EmailLinks.link("Click here to view them.", url)).unsafeAppend("</b><br><br>\n");
 
-            msg.append("Summary by area:<br>\n");
-            msg.append("<table>");
-            Map<String, Integer> areaMap = getAreaMap(ts, cols);
-            for (String area : areaMap.keySet())
-            {
-                ActionURL newUrl = url.clone().addParameter("query.Id/curLocation/area~eq", area);
-                msg.append("<tr><td>" + PageFlowUtil.filter(area) + ": </td><td>" + EmailLinks.link(String.valueOf(areaMap.get(area)), newUrl) + "</td></tr>\n");
-            }
-            msg.append("</table>");
-            msg.append("<br><br>");
+            msg.unsafeAppend("Summary by area:<br>\n");
+            msg.append(getAreaTable(getAreaMap(ts, cols), url));
+            msg.unsafeAppend("<br><br>");
         }
         else
         {
             msg.append("There are no weight alerts");
         }
 
-        msg.append("<hr>\n");
+        msg.unsafeAppend("<hr>\n");
     }
 }

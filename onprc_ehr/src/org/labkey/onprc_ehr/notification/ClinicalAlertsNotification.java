@@ -25,6 +25,7 @@ import org.labkey.api.data.Sort;
 import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
 import org.labkey.api.ldk.notification.EmailLinks;
+import org.labkey.api.ldk.notification.EmailTables;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryDefinition;
@@ -32,7 +33,9 @@ import org.labkey.api.query.QueryException;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
-import org.labkey.api.util.PageFlowUtil;
+import org.labkey.api.util.DOM.Renderable;
+import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 import org.labkey.api.view.ActionURL;
 
 import java.sql.SQLException;
@@ -46,6 +49,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import static org.labkey.api.util.DOM.TD;
+import static org.labkey.api.util.DOM.TR;
 
 /**
  * User: bimber
@@ -90,9 +96,9 @@ public class ClinicalAlertsNotification extends ColonyAlertsNotification
     }
 
     @Override
-    public String getMessageBodyHTML(Container c, User u)
+    public HtmlString getHtmlBody(Container c, User u)
     {
-        StringBuilder msg = new StringBuilder();
+        HtmlStringBuilder msg = HtmlStringBuilder.of();
 
         hospitalAnimalsOver30Days(c, u, msg);
         hospitalAnimalsWithoutCase(c, u, msg);
@@ -105,10 +111,10 @@ public class ClinicalAlertsNotification extends ColonyAlertsNotification
         //Removing this warning per request. Please check tkt # 10276 for details.
         //duplicateCases(c, u, msg);
 
-        return msg.toString();
+        return msg.getHtmlString();
     }
 
-    protected void groupProblemSummary(final Container c, User u, final StringBuilder msg, int interval, double threshold)
+    protected void groupProblemSummary(final Container c, User u, final HtmlStringBuilder msg, int interval, double threshold)
     {
         Calendar cal = Calendar.getInstance();
         cal.setTime(new Date());
@@ -139,6 +145,7 @@ public class ClinicalAlertsNotification extends ColonyAlertsNotification
         try (Results rs = QueryService.get().getSelectBuilder(ti).columns(cols.values()).filter(filter).sort(new Sort("groupId/name")).select(true, params))
         {
             int idx = 0;
+            List<Renderable> rows = new ArrayList<>();
             while (rs.next())
             {
                 ActionURL url = getExecuteQueryUrl(c, "study", "animalGroupProblemSummary", null);
@@ -149,10 +156,8 @@ public class ClinicalAlertsNotification extends ColonyAlertsNotification
                 url.addParameter("query.category~doesnotcontain", "Other");
                 if (idx == 0)
                 {
-                    msg.append("<b>WARNING: The following animal groups have a high incidence of clinical problems (>").append(threshold).append("% of animals) in the past ").append(interval).append(" days:</b><br>\n");
-                    msg.append("<p>").append(EmailLinks.link("Click here to view them", url)).append("<br><br>\n\n");
-                    msg.append("<table border=1 style='border-collapse: collapse;'>");
-                    msg.append("<tr style='font-weight: bold;'><td>Group</td><td>Majority Location</td><td>Problem Category</td><td>Distinct Animals In Group</td><td>Distinct Animals With Problem</td><td>Percent With Problem</td></tr>");
+                    msg.unsafeAppend("<b>WARNING: The following animal groups have a high incidence of clinical problems (>").append(String.valueOf(threshold)).append("% of animals) in the past ").append(interval).unsafeAppend(" days:</b><br>\n");
+                    msg.unsafeAppend("<p>").append(EmailLinks.link("Click here to view them", url)).unsafeAppend("<br><br>\n\n");
                 }
                 idx++;
 
@@ -160,13 +165,19 @@ public class ClinicalAlertsNotification extends ColonyAlertsNotification
                 String groupLocation = rs.getString(FieldKey.fromString("groupId/majorityLocation/majorityLocation"));
                 String category = rs.getString(FieldKey.fromString("category"));
                 ActionURL url2 = url.clone().addParameter("query.groupId/name~eq", groupName).addParameter("query.category~eq", category);
-                msg.append("<tr><td>").append(PageFlowUtil.filter(groupName)).append("</td><td>").append(PageFlowUtil.filter(StringUtils.trimToEmpty(groupLocation))).append("</td><td>").append(EmailLinks.link(category, url2)).append("</td><td>").append(rs.getInt("totalIds")).append("</td><td>").append(rs.getInt(FieldKey.fromString("totalIdWithProblems"))).append("</td><td>").append(EmailLinks.link(NumberFormat.getInstance().format(rs.getDouble(FieldKey.fromString("pctWithProblem"))) + "%", url2)).append("</td></tr>");
+                rows.add(TR(
+                    TD(groupName),
+                    TD(StringUtils.trimToEmpty(groupLocation)),
+                    TD(EmailLinks.link(category, url2)),
+                    TD(rs.getInt("totalIds")),
+                    TD(rs.getInt(FieldKey.fromString("totalIdWithProblems"))),
+                    TD(EmailLinks.link(NumberFormat.getInstance().format(rs.getDouble(FieldKey.fromString("pctWithProblem"))) + "%", url2))));
             }
 
             if (idx > 0)
             {
-                msg.append("</table>\n");
-                msg.append("<hr>\n\n");
+                msg.append(EmailTables.bordered(List.of("Group", "Majority Location", "Problem Category", "Distinct Animals In Group", "Distinct Animals With Problem", "Percent With Problem"), rows));
+                msg.unsafeAppend("<hr>\n\n");
             }
         }
         catch (SQLException e)
@@ -175,7 +186,7 @@ public class ClinicalAlertsNotification extends ColonyAlertsNotification
         }
     }
 
-    protected void roomProblemSummary(final Container c, User u, final StringBuilder msg, int interval, double threshold)
+    protected void roomProblemSummary(final Container c, User u, final HtmlStringBuilder msg, int interval, double threshold)
     {
         Calendar cal = Calendar.getInstance();
         cal.setTime(new Date());
@@ -206,6 +217,7 @@ public class ClinicalAlertsNotification extends ColonyAlertsNotification
         try (Results rs = QueryService.get().getSelectBuilder(ti).columns(cols.values()).filter(filter).sort(new Sort("room/sort_order")).select(true, params))
         {
             int idx = 0;
+            List<Renderable> rows = new ArrayList<>();
             while (rs.next())
             {
                 ActionURL url = getExecuteQueryUrl(c, "study", "roomProblemSummary", null);
@@ -218,23 +230,26 @@ public class ClinicalAlertsNotification extends ColonyAlertsNotification
                 url.addParameter("query.totalIdWithProblems~gt", "2");
                 if (idx == 0)
                 {
-                    msg.append("<b>WARNING: The following non-hospital rooms have a high incidence of clinical problems (>").append(threshold).append("% of animals, with at least 2 animals afflicted) in the past ").append(interval).append(" days:</b><br>\n");
-                    msg.append("<p>").append(EmailLinks.link("Click here to view them", url)).append("<br><br>\n\n");
-                    msg.append("<table border=1 style='border-collapse: collapse;'>");
-                    msg.append("<tr style='font-weight: bold;'><td>Room</td><td>Problem Category</td><td>Distinct Animals In Room</td><td>Distinct Animals With Problem</td><td>Percent With Problem</td></tr>");
+                    msg.unsafeAppend("<b>WARNING: The following non-hospital rooms have a high incidence of clinical problems (>").append(String.valueOf(threshold)).append("% of animals, with at least 2 animals afflicted) in the past ").append(interval).unsafeAppend(" days:</b><br>\n");
+                    msg.unsafeAppend("<p>").append(EmailLinks.link("Click here to view them", url)).unsafeAppend("<br><br>\n\n");
                 }
                 idx++;
 
                 String room = rs.getString(FieldKey.fromString("room"));
                 String category = rs.getString(FieldKey.fromString("category"));
                 ActionURL url2 = url.clone().addParameter("query.room~eq", room).addParameter("query.category~eq", category);
-                msg.append("<tr><td>").append(room).append("</td><td>").append(EmailLinks.link(category, url2)).append("</td><td>").append(rs.getInt("totalIds")).append("</td><td>").append(rs.getInt(FieldKey.fromString("totalIdWithProblems"))).append("</td><td>").append(EmailLinks.link(NumberFormat.getInstance().format(rs.getDouble(FieldKey.fromString("pctWithProblem"))) + "%", url2)).append("</td></tr>");
+                rows.add(TR(
+                    TD(room),
+                    TD(EmailLinks.link(category, url2)),
+                    TD(rs.getInt("totalIds")),
+                    TD(rs.getInt(FieldKey.fromString("totalIdWithProblems"))),
+                    TD(EmailLinks.link(NumberFormat.getInstance().format(rs.getDouble(FieldKey.fromString("pctWithProblem"))) + "%", url2))));
             }
 
             if (idx > 0)
             {
-                msg.append("</table>\n");
-                msg.append("<hr>\n\n");
+                msg.append(EmailTables.bordered(List.of("Room", "Problem Category", "Distinct Animals In Room", "Distinct Animals With Problem", "Percent With Problem"), rows));
+                msg.unsafeAppend("<hr>\n\n");
             }
         }
         catch (SQLException e)
@@ -243,7 +258,7 @@ public class ClinicalAlertsNotification extends ColonyAlertsNotification
         }
     }
 
-    protected void hospitalAnimalsOver30Days(final Container c, User u, final StringBuilder msg)
+    protected void hospitalAnimalsOver30Days(final Container c, User u, final HtmlStringBuilder msg)
     {
         SimpleFilter filter = new SimpleFilter(FieldKey.fromString("Id/curLocation/area"), "Hospital", CompareType.EQUAL);
         filter.addCondition(FieldKey.fromString("Id/curLocation/room/housingType/value"), "Cage Location", CompareType.EQUAL);
@@ -256,14 +271,14 @@ public class ClinicalAlertsNotification extends ColonyAlertsNotification
         long count = ts.getRowCount();
         if (count > 0)
         {
-            msg.append("<b>WARNING: There are " + count + " animals that have been housed in a cage location in the hospital for more than 30 days</b><br>");
+            msg.unsafeAppend("<b>WARNING: There are ").append(count).unsafeAppend(" animals that have been housed in a cage location in the hospital for more than 30 days</b><br>");
             ActionURL url = getExecuteQueryUrl(c, "study", "Housing", "Active Housing");
             url.addParameter("query.Id/curLocation/area~eq", "Hospital");
             url.addParameter("query.Id/curLocation/room/housingType/value~eq", "Cage Location");
             url.addParameter("query.enddate~isblank", "");
             url.addParameter("query.daysInArea~gte", "30");
-            msg.append("<p>" + EmailLinks.link("Click here to view them", url) + "<br>\n");
-            msg.append("<hr>\n");
+            msg.unsafeAppend("<p>").append(EmailLinks.link("Click here to view them", url)).unsafeAppend("<br>\n");
+            msg.unsafeAppend("<hr>\n");
         }
     }
 }
