@@ -30,6 +30,7 @@ import org.labkey.api.data.SqlSelector;
 import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
 import org.labkey.api.ldk.notification.EmailLinks;
+import org.labkey.api.ldk.notification.EmailTables;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryDefinition;
@@ -37,6 +38,9 @@ import org.labkey.api.query.QueryException;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
+import org.labkey.api.util.DOM.Renderable;
+import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 import org.labkey.api.util.PageFlowUtil;
 import org.labkey.api.view.ActionURL;
 
@@ -50,6 +54,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import static org.labkey.api.util.DOM.Attribute.bgcolor;
+import static org.labkey.api.util.DOM.Attribute.style;
+import static org.labkey.api.util.DOM.B;
+import static org.labkey.api.util.DOM.TD;
+import static org.labkey.api.util.DOM.TR;
+import static org.labkey.api.util.DOM.at;
 
 /**
  * User: bimber
@@ -94,14 +105,14 @@ public class BehaviorNotification extends ColonyAlertsNotification
     }
 
     @Override
-    public String getMessageBodyHTML(Container c, User u)
+    public HtmlString getHtmlBody(Container c, User u)
     {
         Map<String, String> saved = getSavedValues(c);
         Map<String, String> toSave = new HashMap<>();
 
-        StringBuilder msg = new StringBuilder();
+        HtmlStringBuilder msg = HtmlStringBuilder.of();
 
-        msg.append(getDescription()).append("<hr>");
+        msg.append(getDescription()).unsafeAppend("<hr>");
 
         colonyHousingSummary(c, u, msg, saved, toSave);
         behaviorCaseSummary(c, u, msg);
@@ -129,7 +140,7 @@ public class BehaviorNotification extends ColonyAlertsNotification
         notesEndingToday(c, u, msg, Arrays.asList("BSU Notes"), null);
         saveValues(c, toSave);
 
-        return msg.toString();
+        return msg.getHtmlString();
     }
 
     /* Added by Kollil, Jan 2026
@@ -139,7 +150,7 @@ public class BehaviorNotification extends ColonyAlertsNotification
     - Animals under the age of 2.5 with an "Assignment pool" note in PRIMe (under general>notes)
     - 2/11/26 - change the age animals under 3 years old
     */
-    private void activeAssignmentsUnderTheAge(final Container c, User u, final StringBuilder msg)
+    private void activeAssignmentsUnderTheAge(final Container c, User u, final HtmlStringBuilder msg)
     {
         TableInfo ti = getStudySchema(c, u).getTable("AssignmentsUnderTheAge");
 
@@ -148,17 +159,17 @@ public class BehaviorNotification extends ColonyAlertsNotification
 
         if (total > 0)
         {
-            msg.append("<b>Animals under the age of 3 with an active assignment excluding the U42 & U42E assignments:</b><p>");
-            msg.append( total + " entries found. ");
-            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "AssignmentsUnderTheAge", null)) + "\n");
-            msg.append("<hr>\n\n");
+            msg.unsafeAppend("<b>Animals under the age of 3 with an active assignment excluding the U42 & U42E assignments:</b><p>");
+            msg.append(total).append(" entries found. ");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "AssignmentsUnderTheAge", null))).append("\n");
+            msg.unsafeAppend("<hr>\n\n");
         }
         else {
-            msg.append("<b>WARNING: No animals under the age of 3 with an active assignment!</b><br><hr>\n");
+            msg.unsafeAppend("<b>WARNING: No animals under the age of 3 with an active assignment!</b><br><hr>\n");
         }
     }
 
-    private void assignmentPoolUnderTheAge(final Container c, User u, final StringBuilder msg)
+    private void assignmentPoolUnderTheAge(final Container c, User u, final HtmlStringBuilder msg)
     {
         TableInfo ti = getStudySchema(c, u).getTable("AssignmentPoolUnderTheAge");
 
@@ -167,13 +178,13 @@ public class BehaviorNotification extends ColonyAlertsNotification
 
         if (total > 0)
         {
-            msg.append("<b>Animals under the age of 3 with \"Assignment pool\" notes:</b><p>");
-            msg.append( total + " entries found. ");
-            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "AssignmentPoolUnderTheAge", null)) + "\n");
-            msg.append("<hr>\n\n");
+            msg.unsafeAppend("<b>Animals under the age of 3 with \"Assignment pool\" notes:</b><p>");
+            msg.append(total).append(" entries found. ");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "AssignmentPoolUnderTheAge", null))).append("\n");
+            msg.unsafeAppend("<hr>\n\n");
         }
         else {
-            msg.append("<b>WARNING: No animals under the age of 3 with an \"Assignment pool\" notes!</b><br><hr>\n");
+            msg.unsafeAppend("<b>WARNING: No animals under the age of 3 with an \"Assignment pool\" notes!</b><br><hr>\n");
         }
     }
 
@@ -182,7 +193,7 @@ public class BehaviorNotification extends ColonyAlertsNotification
                      - for grid 3 - "There are __ assignments starting in the Next 1-14 days" with a link
     Refer to tkt # 13618
     */
-    private void assignmentsStartingNext1to14Days(final Container c, User u, final StringBuilder msg)
+    private void assignmentsStartingNext1to14Days(final Container c, User u, final HtmlStringBuilder msg)
     {
         TableInfo ti = getStudySchema(c, u).getTable("AssignmentsStartingNext1to14Days");
 
@@ -191,13 +202,13 @@ public class BehaviorNotification extends ColonyAlertsNotification
 
         if (total > 0)
         {
-            msg.append("<b>Assignments starting in the next 1-14 days:</b><p>");
-            msg.append( total + " entries found. ");
-            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "AssignmentsStartingNext1to14Days", null)) + "\n");
-            msg.append("<hr>\n\n");
+            msg.unsafeAppend("<b>Assignments starting in the next 1-14 days:</b><p>");
+            msg.append(total).append(" entries found. ");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "AssignmentsStartingNext1to14Days", null))).append("\n");
+            msg.unsafeAppend("<hr>\n\n");
         }
         else {
-            msg.append("<b>WARNING: No assignments starting in the next 1-14 days!</b><br><hr>\n");
+            msg.unsafeAppend("<b>WARNING: No assignments starting in the next 1-14 days!</b><br><hr>\n");
         }
     }
 
@@ -206,7 +217,7 @@ public class BehaviorNotification extends ColonyAlertsNotification
                      - for grid 4 - "There were __ assignments started in the past 1-7 days" with a link
     Refer to tkt # 13618
     */
-    private void assignmentsStartedPast1to7Days(final Container c, User u, final StringBuilder msg)
+    private void assignmentsStartedPast1to7Days(final Container c, User u, final HtmlStringBuilder msg)
     {
         TableInfo ti = getStudySchema(c, u).getTable("AssignmentsStartedPast1to7Days");
 
@@ -215,13 +226,13 @@ public class BehaviorNotification extends ColonyAlertsNotification
 
         if (total > 0)
         {
-            msg.append("<b>Assignments started in the past 1-7 days:</b><p>");
-            msg.append( total + " entries found. ");
-            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "AssignmentsStartedPast1to7Days", null)) + "\n");
-            msg.append("<hr>\n\n");
+            msg.unsafeAppend("<b>Assignments started in the past 1-7 days:</b><p>");
+            msg.append(total).append(" entries found. ");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "study", "AssignmentsStartedPast1to7Days", null))).append("\n");
+            msg.unsafeAppend("<hr>\n\n");
         }
         else {
-            msg.append("<b>WARNING: No assignments started in the past 1-7 days!</b><br><hr>\n");
+            msg.unsafeAppend("<b>WARNING: No assignments started in the past 1-7 days!</b><br><hr>\n");
         }
     }
 
@@ -232,10 +243,10 @@ public class BehaviorNotification extends ColonyAlertsNotification
            c.    Include Day Leases
     Refer to tkt # 13618
     */
-    private void assignmentsCreatedInPast1Day(final Container c, User u, final StringBuilder msg)
+    private void assignmentsCreatedInPast1Day(final Container c, User u, final HtmlStringBuilder msg)
     {
         if (QueryService.get().getUserSchema(u, c, "study") == null) {
-            msg.append("<b>Warning: The study schema has not been enabled in this folder, so the alert cannot run!<p><hr>");
+            msg.unsafeAppend("<b>Warning: The study schema has not been enabled in this folder, so the alert cannot run!<p><hr>");
             return;
         }
         //assignments query
@@ -245,9 +256,9 @@ public class BehaviorNotification extends ColonyAlertsNotification
 
         //Get num of rows
         if (count > 0) {
-            msg.append("<b>Assignments created in the past 24hrs:</b><p>");
-            msg.append( count + " entries found. ");
-            msg.append(EmailLinks.link("Click here to view them in a separate window", getExecuteQueryUrl(c, "study", "AssignmentsCreatedInPast1Day", null)) + "\n");
+            msg.unsafeAppend("<b>Assignments created in the past 24hrs:</b><p>");
+            msg.append(count).append(" entries found. ");
+            msg.append(EmailLinks.link("Click here to view them in a separate window", getExecuteQueryUrl(c, "study", "AssignmentsCreatedInPast1Day", null))).append("\n");
             msg.append("\n\n");
 
             //Display the daily report in the email
@@ -273,37 +284,19 @@ public class BehaviorNotification extends ColonyAlertsNotification
             TableSelector ts2 = new TableSelector(ti, colMap.values(), null, new Sort("Id"));
 
 //            msg.append("<hr><b>Assignments created in past 24hrs:</b><br><br>\n");
-            msg.append("<table border=1 style='border-collapse: collapse;'>");
-            msg.append("<tr bgcolor = " + '"' + "#FFD700" + '"' + "style='font-weight: bold;'>");
-            msg.append("<td>Id </td><td>Sex </td><td>Room </td><td>Cage </td><td>Species </td><td>Project </td><td>Protocol </td><td>Title </td><td>Project Investigator </td><td>Assign Date </td><td>Release Date </td><td>Projected Release Date </td><td>Assignment Type </td><td>Assign Condition </td><td>Projected Release Condition </td><td>Condition At Release </td></tr>");
-
+            final List<Renderable> rows = new ArrayList<>();
             ts2.forEach(object -> {
                 Results rs = new ResultsImpl(object, colMap);
                 ActionURL url = getParticipantURL(c, rs.getString("Id"));
 
-                msg.append("<tr bgcolor = " + '"' + "#FFFACD" + '"' + ">");
-                msg.append("<td><b> " + EmailLinks.link(rs.getString("Id"), url) + " </b></td>\n");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("Sex")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("Room")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("Cage")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("Species")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("project")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("Protocol")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("Title")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("ProjectInvestigator")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("AssignDate")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("ReleaseDate")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("ProjectedReleaseDate")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("assignmentType")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("assignCondition")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("projectedReleaseCondition")) + "</td>");
-                msg.append("<td>" + PageFlowUtil.filter(rs.getString("ConditionAtRelease")) + "</td>");
-                msg.append("</tr>");
+                rows.add(TR(at(bgcolor, "#FFFACD"), TD(B(EmailLinks.link(rs.getString("Id"), url))),
+                    textCells(rs, "Sex", "Room", "Cage", "Species", "project", "Protocol", "Title", "ProjectInvestigator", "AssignDate", "ReleaseDate", "ProjectedReleaseDate", "assignmentType", "assignCondition", "projectedReleaseCondition", "ConditionAtRelease")));
             });
-            msg.append("</table><br><hr>");
+
+            msg.append(colorHeaderTable("#FFD700", List.of("Id", "Sex", "Room", "Cage", "Species", "Project", "Protocol", "Title", "Project Investigator", "Assign Date", "Release Date", "Projected Release Date", "Assignment Type", "Assign Condition", "Projected Release Condition", "Condition At Release"), rows)).unsafeAppend("<br><hr>");
         }
         else {
-            msg.append("<b>WARNING: No assignments created in the past 24hrs!</b><br><hr>\n");
+            msg.unsafeAppend("<b>WARNING: No assignments created in the past 24hrs!</b><br><hr>\n");
         }
     }
 
@@ -312,10 +305,10 @@ public class BehaviorNotification extends ColonyAlertsNotification
            a. Omit Day Leases
     Refer to tkt # 13618
     */
-    private void assignmentsReleasedInPast1Day(final Container c, User u, final StringBuilder msg)
+    private void assignmentsReleasedInPast1Day(final Container c, User u, final HtmlStringBuilder msg)
     {
         if (QueryService.get().getUserSchema(u, c, "study") == null) {
-            msg.append("<b>Warning: The study schema has not been enabled in this folder, so the alert cannot run!<p><hr>");
+            msg.unsafeAppend("<b>Warning: The study schema has not been enabled in this folder, so the alert cannot run!<p><hr>");
             return;
         }
 
@@ -326,9 +319,9 @@ public class BehaviorNotification extends ColonyAlertsNotification
 
         //Get num of rows
         if (count > 0) {
-            msg.append("<b>Assignments with new \"Release date\" added in the last 24hrs:</b><p>");
-            msg.append( count + " entries found. ");
-            msg.append(EmailLinks.link("Click here to view them in a separate window", getExecuteQueryUrl(c, "study", "AssignmentsReleasedInPast1Day", null)) + "\n");
+            msg.unsafeAppend("<b>Assignments with new \"Release date\" added in the last 24hrs:</b><p>");
+            msg.append(count).append(" entries found. ");
+            msg.append(EmailLinks.link("Click here to view them in a separate window", getExecuteQueryUrl(c, "study", "AssignmentsReleasedInPast1Day", null))).append("\n");
             msg.append("\n\n");
 
         //Display the daily report in the email
@@ -353,37 +346,19 @@ public class BehaviorNotification extends ColonyAlertsNotification
             final Map<FieldKey, ColumnInfo> colMap = QueryService.get().getColumns(ti, columns);
             TableSelector ts2 = new TableSelector(ti, colMap.values(), null, new Sort("Id"));
 
-            msg.append("<table border=1 style='border-collapse: collapse; border: 1px solid black;'>");
-            msg.append("<tr bgcolor = " + '"' + "#FFD700" + '"' + "style='font-weight: bold;'>");
-            msg.append("<td>Id </td><td>Sex </td><td>Room </td><td>Cage </td><td>Species </td><td>Project </td><td>Protocol </td><td>Title </td><td>Project Investigator </td><td>Assign Date </td><td>Release Date </td><td>Projected Release Date </td><td>Assignment Type </td><td>Assign Condition </td><td>Projected Release Condition </td><td>Condition At Release </td></tr>");
-
+            final List<Renderable> rows = new ArrayList<>();
             ts2.forEach(object -> {
                 Results rs = new ResultsImpl(object, colMap);
                 ActionURL url = getParticipantURL(c, rs.getString("Id"));
 
-                msg.append("<tr>");
-                msg.append("<td style='border: 1px solid black;'><b> " + EmailLinks.link(rs.getString("Id"), url) + " </b></td>\n");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("Sex")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("Room")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("Cage")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("Species")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("project")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("Protocol")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("Title")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("ProjectInvestigator")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("AssignDate")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("ReleaseDate")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("ProjectedReleaseDate")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("assignmentType")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("assignCondition")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("projectedReleaseCondition")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("ConditionAtRelease")) + "</td>");
-                msg.append("</tr>");
+                rows.add(TR(TD(at(style, CELL_BORDER), B(EmailLinks.link(rs.getString("Id"), url))),
+                    borderedCells(rs, "Sex", "Room", "Cage", "Species", "project", "Protocol", "Title", "ProjectInvestigator", "AssignDate", "ReleaseDate", "ProjectedReleaseDate", "assignmentType", "assignCondition", "projectedReleaseCondition", "ConditionAtRelease")));
             });
-            msg.append("</table><br><hr>");
+
+            msg.append(colorHeaderTable(TABLE_STYLE + " " + CELL_BORDER, "#FFD700", List.of("Id", "Sex", "Room", "Cage", "Species", "Project", "Protocol", "Title", "Project Investigator", "Assign Date", "Release Date", "Projected Release Date", "Assignment Type", "Assign Condition", "Projected Release Condition", "Condition At Release"), rows)).unsafeAppend("<br><hr>");
         }
         else {
-            msg.append("<b>WARNING: No assignments released in the past 24hrs!</b><br><hr>\n");
+            msg.unsafeAppend("<b>WARNING: No assignments released in the past 24hrs!</b><br><hr>\n");
         }
     }
 
@@ -391,7 +366,7 @@ public class BehaviorNotification extends ColonyAlertsNotification
     New alert/notification for when an animal receives an alopecia score of 4 or 5, but does not have an open behavioral case for alopecia.
     Refer to tkt # 12145
     */
-    private void AlopeciaScoreAlert(final Container c, User u, final StringBuilder msg)
+    private void AlopeciaScoreAlert(final Container c, User u, final HtmlStringBuilder msg)
     {
         TableInfo ti = getStudySchema(c, u).getTable("AlopeciaScoreMissingBehaviorCases");
 
@@ -400,9 +375,9 @@ public class BehaviorNotification extends ColonyAlertsNotification
 
         //Get num of rows
         if (count > 0) {
-            msg.append("<b>Animals with alopecia score of 4 or 5, but does not have an open behavioral case for alopecia:</b><p>");
-            msg.append( count + " entries found. ");
-            msg.append(EmailLinks.link("Click here to view them in a separate window", getExecuteQueryUrl(c, "study", "AlopeciaScoreMissingBehaviorCases", null)) + "\n");
+            msg.unsafeAppend("<b>Animals with alopecia score of 4 or 5, but does not have an open behavioral case for alopecia:</b><p>");
+            msg.append(count).append(" entries found. ");
+            msg.append(EmailLinks.link("Click here to view them in a separate window", getExecuteQueryUrl(c, "study", "AlopeciaScoreMissingBehaviorCases", null))).append("\n");
             msg.append("\n\n");
 
             //Changes made byKolli, July 2026, Refer to tkt # 14974
@@ -422,44 +397,30 @@ public class BehaviorNotification extends ColonyAlertsNotification
             final Map<FieldKey, ColumnInfo> colMap = QueryService.get().getColumns(ti, columns);
             TableSelector ts2 = new TableSelector(ti, colMap.values(), null, new Sort("Id"));
 
-            msg.append("<table border=1 style='border-collapse: collapse; border: 1px solid black;'>");
-            msg.append("<tr bgcolor = " + '"' + "#FFD700" + '"' + "style='font-weight: bold;'>");
-            msg.append("<td>Id </td><td>Species </td><td>Sex </td><td>Age(Years, Rounded) </td><td>Area </td><td>Room </td><td>Cage </td><td>Most Recent Alopecia Score </td><td>Date </td><td>Performed By </td></tr>");
-
+            final List<Renderable> rows = new ArrayList<>();
             ts2.forEach(object -> {
                 Results rs = new ResultsImpl(object, colMap);
                 ActionURL url = getParticipantURL(c, rs.getString("Id"));
 
-                msg.append("<tr>");
-                msg.append("<td style='border: 1px solid black;'><b> " + EmailLinks.link(rs.getString("Id"), url) + " </b></td>\n");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("Species")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("gender")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("ageinYearsRounded")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("area")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("room")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("cage")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("MostRecentAlopeciaScore")) + "</td>");
                 java.sql.Date date = rs.getDate("date");
-                msg.append("<td style='border: 1px solid black;'>")
-                        .append(PageFlowUtil.filter(
-                                date == null ? "" : new java.text.SimpleDateFormat("MM/dd/yyyy").format(date)
-                        ))
-                        .append("</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("performedby")) + "</td>");
-                msg.append("</tr>");
+                rows.add(TR(TD(at(style, CELL_BORDER), B(EmailLinks.link(rs.getString("Id"), url))),
+                    borderedCells(rs, "Species", "gender", "ageinYearsRounded", "area", "room", "cage", "MostRecentAlopeciaScore"),
+                    TD(at(style, CELL_BORDER), date == null ? "" : new java.text.SimpleDateFormat("MM/dd/yyyy").format(date)),
+                    borderedCells(rs, "performedby")));
             });
-            msg.append("</table><br><hr>");
+
+            msg.append(colorHeaderTable(TABLE_STYLE + " " + CELL_BORDER, "#FFD700", List.of("Id", "Species", "Sex", "Age(Years, Rounded)", "Area", "Room", "Cage", "Most Recent Alopecia Score", "Date", "Performed By"), rows)).unsafeAppend("<br><hr>");
         }
         else {
-            msg.append("<b>WARNING: No animals found with alopecia score of 4 or 5, there fore no open behavioral case(s) for alopecia!</b><br><hr>\n");
+            msg.unsafeAppend("<b>WARNING: No animals found with alopecia score of 4 or 5, there fore no open behavioral case(s) for alopecia!</b><br><hr>\n");
         }
    }
 
     // Added by Kollil 11/04/2020
-    private void NHPTraining_BehaviorAlert(final Container c, User u, final StringBuilder msg)
+    private void NHPTraining_BehaviorAlert(final Container c, User u, final HtmlStringBuilder msg)
     {
         if (QueryService.get().getUserSchema(u, c, "onprc_ehr") == null) {
-            msg.append("<b>Warning: The onprc_ehr schema has not been enabled in this folder, so the alert cannot run!<p><hr>");
+            msg.unsafeAppend("<b>Warning: The onprc_ehr schema has not been enabled in this folder, so the alert cannot run!<p><hr>");
             return;
         }
         TableInfo ti = QueryService.get().getUserSchema(u, c, "onprc_ehr").getTable("NHP_Training_BehaviorAlert",ContainerFilter.Type.AllFolders.create(c, u));
@@ -467,16 +428,16 @@ public class BehaviorNotification extends ColonyAlertsNotification
         TableSelector ts = new TableSelector(ti, null, null);
 
         long total = ts.getRowCount();
-        msg.append("<b>NHP_Training entries where \"Training Result = In-Progress\" for over 60 days:</b><p>");
+        msg.unsafeAppend("<b>NHP_Training entries where \"Training Result = In-Progress\" for over 60 days:</b><p>");
         if (total > 0)
         {
-            msg.append("There are " + total + " entries found. ");
-            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "onprc_ehr", "NHP_Training_BehaviorAlert", null)) + "\n");
-            msg.append("<hr>\n\n");
+            msg.append("There are ").append(total).append(" entries found. ");
+            msg.append(EmailLinks.link("Click here to view them", getExecuteQueryUrl(c, "onprc_ehr", "NHP_Training_BehaviorAlert", null))).append("\n");
+            msg.unsafeAppend("<hr>\n\n");
         }
         else
         {
-            msg.append("<b>WARNING: There are no NHP_Training entries where \"Training Result = In Progress\" for over 60 days!</b><br><hr>\n");
+            msg.unsafeAppend("<b>WARNING: There are no NHP_Training entries where \"Training Result = In Progress\" for over 60 days!</b><br><hr>\n");
         }
     }
 
@@ -491,7 +452,7 @@ public class BehaviorNotification extends ColonyAlertsNotification
      * Modified: 12-9-2021  R.Blasa using Lakshmi's original code
      */
     @Override
-    protected void dcmNotesAlert(final Container c, User u, final StringBuilder msg)
+    protected void dcmNotesAlert(final Container c, User u, final HtmlStringBuilder msg)
     {
         SimpleFilter filter = new SimpleFilter(FieldKey.fromString("actiondate"), new Date(), CompareType.DATE_EQUAL);
         filter.addCondition(FieldKey.fromString("category"), "Notes Pertaining to DAR", CompareType.EQUAL);
@@ -499,16 +460,16 @@ public class BehaviorNotification extends ColonyAlertsNotification
         long count = ts.getRowCount();
         if (count > 0)
         {
-            msg.append("<b>WARNING: There are " + count + " DCM action items. </b><br>\n");
+            msg.unsafeAppend("<b>WARNING: There are ").append(count).unsafeAppend(" DCM action items. </b><br>\n");
             ActionURL url = getExecuteQueryUrl(c, "study", "Notes_WithLocation", null);
             url.addParameter("query.actiondate~dateeq", getDateFormat(c).format(new Date()));
             url.addParameter("query.category~eq", "Notes Pertaining to DAR");
-            msg.append(EmailLinks.link("Click here to view them", url)).append("<br>\n\n");
-            msg.append("<br><hr>");
+            msg.append(EmailLinks.link("Click here to view them", url)).unsafeAppend("<br>\n\n");
+            msg.unsafeAppend("<br><hr>");
         }
         else
         {
-            msg.append("<b>WARNING: There are no DCM action items!</b><br><hr>");
+            msg.unsafeAppend("<b>WARNING: There are no DCM action items!</b><br><hr>");
         }
 
         //Added by Kollil on 11/04/2020
@@ -524,18 +485,18 @@ public class BehaviorNotification extends ColonyAlertsNotification
         filter1.addCondition(FieldKey.fromString("category"), "Notes Pertaining to DAR", CompareType.EQUAL);
         TableSelector ts1 = new TableSelector(getStudySchema(c, u).getTable("Notes_WithLocation"), filter1, null);
         long count1 = ts1.getRowCount();
-        msg.append("<b>DCM Alerts:</b><br><hr>");
+        msg.unsafeAppend("<b>DCM Alerts:</b><br><hr>");
         if (count1 > 0) {
-            msg.append("<b>" + count1 + " DCM notes entries added yesterday where \"Category = Notes pertaining to DAR\". </b><br>\n");
+            msg.unsafeAppend("<b>").append(count1).unsafeAppend(" DCM notes entries added yesterday where \"Category = Notes pertaining to DAR\". </b><br>\n");
             ActionURL url = getExecuteQueryUrl(c, "study", "Notes_WithLocation", null);
             url.addParameter("query.date~dateeq", formatted);
             url.addParameter("query.category~eq", "Notes Pertaining to DAR");
-            msg.append(EmailLinks.link("Click here to view them", url)).append("<br>\n\n");
-            msg.append("<br><hr>\n\n");
+            msg.append(EmailLinks.link("Click here to view them", url)).unsafeAppend("<br>\n\n");
+            msg.unsafeAppend("<br><hr>\n\n");
         }
         else
         {
-            msg.append("<b>WARNING: No DCM notes added yesterday where \"Category = Notes pertaining to DAR\"!</b><br><hr>");
+            msg.unsafeAppend("<b>WARNING: No DCM notes added yesterday where \"Category = Notes pertaining to DAR\"!</b><br><hr>");
         }
 
         /*  Added by Kollil on 10/12/2023
@@ -548,15 +509,15 @@ public class BehaviorNotification extends ColonyAlertsNotification
         long count4 = ts4.getRowCount();
 
         if (count4 > 0) {
-            msg.append("<b>" + count4 + " DCM notes entries removed yesterday where \"Category = Notes pertaining to DAR\". </b><br>\n");
+            msg.unsafeAppend("<b>").append(count4).unsafeAppend(" DCM notes entries removed yesterday where \"Category = Notes pertaining to DAR\". </b><br>\n");
             ActionURL url = getExecuteQueryUrl(c, "study", "Notes_WithLocation", null);
             url.addParameter("query.enddate~dateeq", formatted);
             url.addParameter("query.category~eq", "Notes Pertaining to DAR");
-            msg.append(EmailLinks.link("Click here to view them", url)).append("<br>\n\n");
-            msg.append("<br><hr>\n\n");
+            msg.append(EmailLinks.link("Click here to view them", url)).unsafeAppend("<br>\n\n");
+            msg.unsafeAppend("<br><hr>\n\n");
         }
         else {
-            msg.append("<b>WARNING: No DCM notes ended yesterday where \"Category = Notes pertaining to DAR\"!</b><br><hr>");
+            msg.unsafeAppend("<b>WARNING: No DCM notes ended yesterday where \"Category = Notes pertaining to DAR\"!</b><br><hr>");
         }
 
         //Added by Kollil on 11/04/2020
@@ -566,15 +527,15 @@ public class BehaviorNotification extends ColonyAlertsNotification
         long count2 = ts2.getRowCount();
         if (count2 > 0)
         {
-            msg.append("<b>There are " + count2 + " flag(s) added yesterday. </b><br>\n");
+            msg.unsafeAppend("<b>There are ").append(count2).unsafeAppend(" flag(s) added yesterday. </b><br>\n");
             ActionURL url = getExecuteQueryUrl(c, "study", "Flags_WithLocation", null);
             url.addParameter("query.date~dateeq", formatted);
-            msg.append(EmailLinks.link("Click here to view them", url)).append("<br>\n\n");
-            msg.append("<hr>");
+            msg.append(EmailLinks.link("Click here to view them", url)).unsafeAppend("<br>\n\n");
+            msg.unsafeAppend("<hr>");
         }
         else
         {
-            msg.append("<b>WARNING: There are no flags added yesterday!</b><br><hr>");
+            msg.unsafeAppend("<b>WARNING: There are no flags added yesterday!</b><br><hr>");
         }
 
         //Added by Kollil on 1/04/2021
@@ -583,50 +544,50 @@ public class BehaviorNotification extends ColonyAlertsNotification
         TableSelector ts3 = new TableSelector(getStudySchema(c, u).getTable("Flags_WithLocation"), filter3, null);
         long count3 = ts3.getRowCount();
         if (count3 > 0) {
-            msg.append("<b>" + count3 + " flag(s) removed yesterday. </b><br>\n");
+            msg.unsafeAppend("<b>").append(count3).unsafeAppend(" flag(s) removed yesterday. </b><br>\n");
             ActionURL url = getExecuteQueryUrl(c, "study", "Flags_WithLocation", null);
             url.addParameter("query.enddate~dateeq", formatted);
-            msg.append(EmailLinks.link("Click here to view them", url)).append("<br>\n\n");
-            msg.append("<hr>");
+            msg.append(EmailLinks.link("Click here to view them", url)).unsafeAppend("<br>\n\n");
+            msg.unsafeAppend("<hr>");
         }
         else {
-            msg.append("<b>WARNING: There are no flags removed yesterday!</b><br><hr>");
+            msg.unsafeAppend("<b>WARNING: There are no flags removed yesterday!</b><br><hr>");
         }
 
     }
 
     //    Modified: 9-7-2018  R.Blasa
-    private void behaviorCaseSummary(Container c, User u, final StringBuilder msg)
+    private void behaviorCaseSummary(Container c, User u, final HtmlStringBuilder msg)
     {
         TableInfo ti = getStudySchema(c, u).getTable("mostRecentObservationsBehavior");
         SimpleFilter filter = new SimpleFilter(FieldKey.fromString("isActive"), true);
 
         TableSelector ts = new TableSelector(ti, PageFlowUtil.set("Id"), filter, null);
         long total = ts.getRowCount();
-        msg.append("<b>Behavior Cases:</b><p>");
-        msg.append("There are " + total + " active behavior cases (this does not include cases closed for review).  ");
+        msg.unsafeAppend("<b>Behavior Cases:</b><p>");
+        msg.append("There are ").append(total).append(" active behavior cases (this does not include cases closed for review).  ");
         ActionURL url = getExecuteQueryUrl(c, "study", "mostRecentObservationsBehavior", "Open Behavior Case");
         url.addParameter("query.isActive~eq", "true");
         msg.append(EmailLinks.link("Click here to view them", url));
-        msg.append("<hr>");
+        msg.unsafeAppend("<hr>");
     }
 
-    private void pairIdConflicts(Container c, User u, final StringBuilder msg)
+    private void pairIdConflicts(Container c, User u, final HtmlStringBuilder msg)
     {
         TableInfo ti = getStudySchema(c, u).getTable("pairingIdConflicts");
         TableSelector ts = new TableSelector(ti);
         long total = ts.getRowCount();
         if (total > 0)
         {
-            msg.append("<b>Conflicting Pair IDs:</b><p>");
-            msg.append("There are " + total + " pairing records with conflicting pairIds.  If this occurs, there is a bug in data entry which could cause unusual results when viewing the data.  If you see this, please contact the site administrator.  ");
+            msg.unsafeAppend("<b>Conflicting Pair IDs:</b><p>");
+            msg.append("There are ").append(total).append(" pairing records with conflicting pairIds.  If this occurs, there is a bug in data entry which could cause unusual results when viewing the data.  If you see this, please contact the site administrator.  ");
             ActionURL url = getExecuteQueryUrl(c, "study", "pairingIdConflicts", null);
             msg.append(EmailLinks.link("Click here to view them", url));
-            msg.append("<hr>");
+            msg.unsafeAppend("<hr>");
         }
     }
 
-    private void singleHousedAnimals(Container c, User u, final StringBuilder msg)
+    private void singleHousedAnimals(Container c, User u, final HtmlStringBuilder msg)
     {
         TableInfo ti = getStudySchema(c, u).getTable("demographicsDaysAlone");
         SimpleFilter filter = new SimpleFilter(FieldKey.fromString("cagemates"), 0, CompareType.EQUAL);
@@ -634,29 +595,29 @@ public class BehaviorNotification extends ColonyAlertsNotification
 
         TableSelector ts = new TableSelector(ti, PageFlowUtil.set("Id"), filter, null);
         long total = ts.getRowCount();
-        msg.append("<b>Single Housed Animals:</b><p>");
-        msg.append("There are " + total + " animals that have been single housed for at least 30 days.  ");
+        msg.unsafeAppend("<b>Single Housed Animals:</b><p>");
+        msg.append("There are ").append(total).append(" animals that have been single housed for at least 30 days.  ");
         ActionURL url = getExecuteQueryUrl(c, "study", "demographicsDaysAlone", null, filter);
         url.addParameter("query.sort", "-DaysAlone");
         msg.append(EmailLinks.link("Click here to view them", url));
-        msg.append("<hr>");
+        msg.unsafeAppend("<hr>");
     }
 
-    private void getFlaggedPairs(Container c, User u, final StringBuilder msg)
+    private void getFlaggedPairs(Container c, User u, final HtmlStringBuilder msg)
     {
         TableInfo ti = getStudySchema(c, u).getTable("pairingSeparations");
         TableSelector ts = new TableSelector(ti, PageFlowUtil.set("Id"));
         long total = ts.getRowCount();
         if (total > 0)
         {
-            msg.append("<b>There are " + total + " animals with temporary separations, but there is no subsequent pairing observation to indicate a reunite, permanent separation, new pair formation, etc.  These may need attention.</b><p>");
+            msg.unsafeAppend("<b>There are ").append(total).unsafeAppend(" animals with temporary separations, but there is no subsequent pairing observation to indicate a reunite, permanent separation, new pair formation, etc.  These may need attention.</b><p>");
             ActionURL url = getExecuteQueryUrl(c, "study", "pairingSeparations", null);
             msg.append(EmailLinks.link("Click here to view them", url));
-            msg.append("<hr>");
+            msg.unsafeAppend("<hr>");
         }
     }
 
-    private void changedPairs(Container c, User u, final StringBuilder msg)
+    private void changedPairs(Container c, User u, final HtmlStringBuilder msg)
     {
         Calendar date1 = Calendar.getInstance();
         date1.setTime(new Date());
@@ -685,35 +646,42 @@ public class BehaviorNotification extends ColonyAlertsNotification
 
         if (!rows.isEmpty())
         {
-            msg.append("<b>There are " + rows.size() + " animals with differences in pairing since the previous day.  Note, this considers full pairs vs. non-full pairs only (ie. grooming contact is treated as non-paired).  It considers housing at midnight of the days in question.</b>  ");
+            msg.unsafeAppend("<b>There are ").append(rows.size()).unsafeAppend(" animals with differences in pairing since the previous day.  Note, this considers full pairs vs. non-full pairs only (ie. grooming contact is treated as non-paired).  It considers housing at midnight of the days in question.</b>  ");
             ActionURL url = getExecuteQueryUrl(c, "study", "pairDifferences", null);
             url.addParameter("query.changeType~isnonblank", "");
             url.addParameter("query.changeType~neq", "Group Members Changed");
             url.addParameter("query.param.Date1", getDateFormat(c).format(date1.getTime()));
             url.addParameter("query.param.Date2", getDateFormat(c).format(date2.getTime()));
 
-            msg.append(EmailLinks.link("Click here to view them", url)).append("<p>");
+            msg.append(EmailLinks.link("Click here to view them", url)).unsafeAppend("<p>");
 
-            msg.append("<table border=1 style='border-collapse: collapse;'>");
-            msg.append("<tr style='font-weight: bold;'><td>Id</td><td>Animals In Cage</td><td>Current Room</td><td>Current Cage</td><td>Change Type</td><td>Previous Room</td><td>Previous Cage</td><td>Pair Observations Entered On Date</td></tr>");
+            final List<Renderable> tableRows = new ArrayList<>();
 
             for (Map<String, Object> row : rows)
             {
                 ActionURL animalUrl = getParticipantURL(c, (String)row.get("Id"));
-                msg.append("<tr><td>" + EmailLinks.link((String)row.get("Id"), animalUrl) + "</td><td>" + PageFlowUtil.filter(row.get("animalsInCage1")) + "</td><td>" + PageFlowUtil.filter(row.get("room1")) + "</td><td>" + PageFlowUtil.filter(row.get("cage1")) + "</td><td>" + PageFlowUtil.filter(row.get("changeType")) + "</td><td>" + PageFlowUtil.filter(row.get("room2")) + "</td><td>" + PageFlowUtil.filter(row.get("cage2")) + "</td><td>" + PageFlowUtil.filter(row.get("pairObservations")) + "</td></tr>");
+                tableRows.add(TR(
+                    TD(EmailLinks.link((String)row.get("Id"), animalUrl)),
+                    TD(row.get("animalsInCage1")),
+                    TD(row.get("room1")),
+                    TD(row.get("cage1")),
+                    TD(row.get("changeType")),
+                    TD(row.get("room2")),
+                    TD(row.get("cage2")),
+                    TD(row.get("pairObservations"))));
             }
 
-            msg.append("</table>");
+            msg.append(EmailTables.bordered(List.of("Id", "Animals In Cage", "Current Room", "Current Cage", "Change Type", "Previous Room", "Previous Cage", "Pair Observations Entered On Date"), tableRows));
         }
         else
         {
-            msg.append("<b>No pairs changed yesterday</b>");
+            msg.unsafeAppend("<b>No pairs changed yesterday</b>");
         }
 
-        msg.append("<hr>");
+        msg.unsafeAppend("<hr>");
     }
 
-    private void colonyHousingSummary(final Container c, User u, final StringBuilder msg, Map<String, String> saved, Map<String, String> toSave)
+    private void colonyHousingSummary(final Container c, User u, final HtmlStringBuilder msg, Map<String, String> saved, Map<String, String> toSave)
     {
         final String colonyHousingSummary = "colonyHousingSummary";
         final JSONObject oldValueMap = saved.containsKey(colonyHousingSummary) ? new JSONObject(saved.get(colonyHousingSummary)) : new JSONObject();
@@ -722,26 +690,23 @@ public class BehaviorNotification extends ColonyAlertsNotification
 
         TableInfo ti = getStudySchema(c, u).getTable("housingPairingSummary");
         TableSelector ts = new TableSelector(ti, PageFlowUtil.set("category", "totalAnimals"), null, new Sort("category"));
-        msg.append("<b>Housing summary:</b><p>");
-        msg.append("<table border=1 style='border-collapse: collapse;'>");
-        msg.append("<tr style='font-weight: bold;'><td>Category</td><td># Animals</td><td>Previous Value " + (lastRunDate == null ? "" : "(" + getDateFormat(c).format(lastRunDate) + ")") + "</td></tr>");
+        msg.unsafeAppend("<b>Housing summary:</b><p>");
+        final List<Renderable> rows = new ArrayList<>();
         final ActionURL urlBase = getExecuteQueryUrl(c, "study", "demographics", "By Location");
 
         ts.forEach(rs -> {
             String category = rs.getString("category");
             ActionURL url = urlBase.clone().addParameter("query.Id/numPaired/category~eq", category);
-            msg.append("<tr><td>").append(PageFlowUtil.filter(category)).append("</td><td>").append(EmailLinks.link(String.valueOf(rs.getInt("totalAnimals")), url)).append("</td><td>");
-            if (oldValueMap.has(category))
-            {
-                msg.append(PageFlowUtil.filter(oldValueMap.get(category)));
-            }
-            msg.append("</td></tr>");
+            rows.add(TR(
+                TD(category),
+                TD(EmailLinks.link(String.valueOf(rs.getInt("totalAnimals")), url)),
+                TD(oldValueMap.has(category) ? oldValueMap.get(category) : null)));
 
             newValueMap.put(category, rs.getInt("totalAnimals"));
         });
 
-        msg.append("</table>");
-        msg.append("<hr>");
+        msg.append(EmailTables.bordered(List.of("Category", "# Animals", "Previous Value" + (lastRunDate == null ? "" : " (" + getDateFormat(c).format(lastRunDate) + ")")), rows));
+        msg.unsafeAppend("<hr>");
 
         toSave.put(colonyHousingSummary, newValueMap.toString());
     }

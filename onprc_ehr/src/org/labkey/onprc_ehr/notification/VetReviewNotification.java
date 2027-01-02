@@ -28,10 +28,14 @@ import org.labkey.api.data.Sort;
 import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
 import org.labkey.api.ldk.notification.EmailLinks;
+import org.labkey.api.ldk.notification.EmailTables;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.security.User;
+import org.labkey.api.util.DOM.Renderable;
+import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 import org.labkey.api.util.PageFlowUtil;
 import org.labkey.api.view.ActionURL;
 
@@ -43,6 +47,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import static org.labkey.api.util.DOM.Attribute.border;
+import static org.labkey.api.util.DOM.Attribute.style;
+import static org.labkey.api.util.DOM.TABLE;
+import static org.labkey.api.util.DOM.TD;
+import static org.labkey.api.util.DOM.TR;
+import static org.labkey.api.util.DOM.at;
 
 /**
  * Created by bimber on 9/18/2014.
@@ -85,9 +96,9 @@ public class VetReviewNotification extends ColonyAlertsNotification
     }
 
     @Override
-    public String getMessageBodyHTML(Container c, User u)
+    public HtmlString getHtmlBody(Container c, User u)
     {
-        StringBuilder msg = new StringBuilder();
+        HtmlStringBuilder msg = HtmlStringBuilder.of();
 
         /* remarksWithoutAssignedVet(c, u, msg);*/
         DVMAlopeciaAlert(c,u,msg); //Added by Kolli, March 2026
@@ -95,7 +106,7 @@ public class VetReviewNotification extends ColonyAlertsNotification
         animalsWithoutAssignedVet(c, u, msg);
 
 
-        return msg.toString();
+        return msg.getHtmlString();
     }
 
     /* Added by Kollil 09/22/2025
@@ -103,7 +114,7 @@ public class VetReviewNotification extends ColonyAlertsNotification
     THEN the vet assigned to that animal should receive an alert. Show open cases in last 7 days
     Refer to old tkt # 12523, new tkt # 15401
     */
-    private void DVMAlopeciaAlert(final Container c, User u, final StringBuilder msg)
+    private void DVMAlopeciaAlert(final Container c, User u, final HtmlStringBuilder msg)
     {
         TableInfo ti = getStudySchema(c, u).getTable("DVMAlertforAlopeciaCases");
 
@@ -112,9 +123,9 @@ public class VetReviewNotification extends ColonyAlertsNotification
 
         if (total > 0)
         {
-            msg.append("<br><b>ALERT: " + total + " animals found with alopecia score of 4 or 5 with open behavioral case for alopecia in the last 7 days. ");
-            msg.append(EmailLinks.link("Click here to view the data in a grid view", getExecuteQueryUrl(c, "study", "DVMAlertforAlopeciaCases", null)) + "</b>\n");
-            msg.append("<br>");
+            msg.unsafeAppend("<br><b>ALERT: ").append(total).append(" animals found with alopecia score of 4 or 5 with open behavioral case for alopecia in the last 7 days. ");
+            msg.append(EmailLinks.link("Click here to view the data in a grid view", getExecuteQueryUrl(c, "study", "DVMAlertforAlopeciaCases", null))).unsafeAppend("</b>\n");
+            msg.unsafeAppend("<br>");
 
             //Display the report in the email
             Set<FieldKey> columns = new HashSet<>();
@@ -132,36 +143,24 @@ public class VetReviewNotification extends ColonyAlertsNotification
             final Map<FieldKey, ColumnInfo> colMap = QueryService.get().getColumns(ti, columns);
             TableSelector ts2 = new TableSelector(ti, colMap.values(), null, new Sort("date"));
 
-            // Table header
-            msg.append("<table border=1 style='border-collapse: collapse;'>");
-            msg.append("<tr style='font-weight: bold;'>");
-            msg.append("<td> Id </td><td> Room </td><td> Cage </td><td> Alert Observation Date </td><td> Alopecia Score </td><td> Performed by </td><td> Entered Since Vet Review </td><td> Assigned Vet </td><td> Behavior Case Open Date </td><td> Vet Review Due Date </td></tr>");
-
+            final List<Renderable> rows = new ArrayList<>();
             ts2.forEach(object -> {
                 Results rs = new ResultsImpl(object, colMap);
                 ActionURL url = getParticipantURL(c, rs.getString("Id"));
 
-                msg.append("<td style='border: 1px solid black;'> " + EmailLinks.link(rs.getString("Id"), url) + " </td>\n");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("Room")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("Cage")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("AlertObservationDate")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("AlopeciaScore")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("performedby")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("enteredSincevetReview")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("AssignedVet")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("BehaviorCaseOpenDate")) + "</td>");
-                msg.append("<td style='border: 1px solid black;'>" + PageFlowUtil.filter(rs.getString("VetReviewDueDate")) + "</td>");
-                msg.append("</tr>");
+                rows.add(TR(TD(at(style, CELL_BORDER), EmailLinks.link(rs.getString("Id"), url)),
+                    borderedCells(rs, "Room", "Cage", "AlertObservationDate", "AlopeciaScore", "performedby", "enteredSincevetReview", "AssignedVet", "BehaviorCaseOpenDate", "VetReviewDueDate")));
             });
-            msg.append("</table><br><hr>");
+
+            msg.append(EmailTables.bordered(List.of("Id", "Room", "Cage", "Alert Observation Date", "Alopecia Score", "Performed by", "Entered Since Vet Review", "Assigned Vet", "Behavior Case Open Date", "Vet Review Due Date"), rows)).unsafeAppend("<br><hr>");
         }
         else {
-            msg.append("<b>WARNING: No animals found with alopecia score of 4 or 5 with open behavioral case for alopecia in last 7 days!</b><br><hr>\n");
+            msg.unsafeAppend("<b>WARNING: No animals found with alopecia score of 4 or 5 with open behavioral case for alopecia in last 7 days!</b><br><hr>\n");
         }
 
     }
 
-    public void vetRecordsUnderReview(Container c, User u, final StringBuilder msg)
+    public void vetRecordsUnderReview(Container c, User u, final HtmlStringBuilder msg)
     {
         int duration = 7;
         SimpleFilter filter = new SimpleFilter(FieldKey.fromString("earliestRemarkSinceReview"), "-" + duration + "d", CompareType.DATE_LTE);
@@ -175,7 +174,7 @@ public class VetReviewNotification extends ColonyAlertsNotification
         doRemarkQuery(c, u, msg, filter, "ALERT: The following animals that have remarks entered, but the animal is not currently assigned to a vet.");
     }*/
 
-    public void doRemarkQuery(Container c, User u, final StringBuilder msg, SimpleFilter filter, String header)
+    public void doRemarkQuery(Container c, User u, final HtmlStringBuilder msg, SimpleFilter filter, String header)
     {
         //TableInfo ti = QueryService.get().getUserSchema(u, c, "study").getTable("demographics_AssignedVetNotification");
 //        TableInfo ti = QueryService.get().getUserSchema(u, c, "study").getTable("demographics_VetAssignment_Notification");
@@ -190,7 +189,7 @@ public class VetReviewNotification extends ColonyAlertsNotification
         ));
 
         TableSelector ts = new TableSelector(ti, cols.values(), filter, new Sort("Id"));
-        final List<String> rows = new ArrayList<>();
+        final List<Renderable> rows = new ArrayList<>();
         final ActionURL urlBase = getExecuteQueryUrl(c, "study", "demographics", "Vet Review");
         ts.forEach(new Selector.ForEachBlock<>()
         {
@@ -199,30 +198,28 @@ public class VetReviewNotification extends ColonyAlertsNotification
             {
                 Results rs = new ResultsImpl(object, cols);
 
-                rows.add("<tr><td>" +
-                        EmailLinks.link(rs.getString(FieldKey.fromString("Id")), urlBase.clone().addParameter("query.Id~eq", rs.getString(FieldKey.fromString("Id")))) + "</td>" +
-                        "<td>" + (rs.getString(FieldKey.fromString("assignedVet")) == null ? "NONE" : rs.getString(FieldKey.fromString("assignedVet"))) + "</td>" +
-                        "<td>" + getDateFormat(c).format(rs.getDate(FieldKey.fromString("earliestRemarkSinceReview"))) + "</td>" +
-                        "<td>" + (rs.getDate(FieldKey.fromString("lastVetReview")) == null ? "Never" : getDateFormat(c).format(rs.getDate(FieldKey.fromString("lastVetReview")))) + "</td>" +
-                        "<td>" + rs.getString(FieldKey.fromString("calculated_status")) + "</td>" +
-                        "</tr>");
+                String vet = rs.getString(FieldKey.fromString("assignedVet"));
+                Date lastReview = rs.getDate(FieldKey.fromString("lastVetReview"));
+                rows.add(TR(
+                    TD(EmailLinks.link(rs.getString(FieldKey.fromString("Id")), urlBase.clone().addParameter("query.Id~eq", rs.getString(FieldKey.fromString("Id"))))),
+                    TD(vet == null ? "NONE" : vet),
+                    TD(getDateFormat(c).format(rs.getDate(FieldKey.fromString("earliestRemarkSinceReview")))),
+                    TD(lastReview == null ? "Never" : getDateFormat(c).format(lastReview)),
+                    TD(rs.getString(FieldKey.fromString("calculated_status")))));
             }
         });
 
         if (!rows.isEmpty())
         {
-            msg.append("<b>" + header + "</b><br>\n");
-            msg.append("<table border=1 style='border-collapse: collapse;'><tr><td>Id</td><td>Assigned Vet</td><td>Oldest Remark Needing Review</td><td>Last Vet Review</td><td>Status</td></tr>");
-            for (String row : rows)
-            {
-                msg.append(row);
-            }
-
-            msg.append("</table><hr>\n\n");
+            msg.unsafeAppend("<b>").append(header).unsafeAppend("</b><br>\n");
+            msg.append(TABLE(at(border, 1, style, TABLE_STYLE),
+                TR(TD("Id"), TD("Assigned Vet"), TD("Oldest Remark Needing Review"), TD("Last Vet Review"), TD("Status")),
+                rows));
+            msg.unsafeAppend("<hr>\n\n");
         }
     }
 
-    protected void animalsWithoutAssignedVet(final Container c, User u, final StringBuilder msg)
+    protected void animalsWithoutAssignedVet(final Container c, User u, final HtmlStringBuilder msg)
     {
         SimpleFilter filter = new SimpleFilter(FieldKey.fromString("calculated_status"), "Alive");
         filter.addCondition(FieldKey.fromString("Id/assignedVet/assignedVet"), null, CompareType.ISBLANK);
@@ -233,11 +230,11 @@ public class VetReviewNotification extends ColonyAlertsNotification
         long count = ts.getRowCount();
         if (count > 0)
         {
-            msg.append("<b>WARNING: There are " + count + " living animals that do not currently have an assigned vet.  Vet assignment is controlled by open cases, project assignment and housing.  This likely means the table governing which vets are assigned to the various locations/projects needs to be updated.</b><br>\n");
+            msg.unsafeAppend("<b>WARNING: There are ").append(count).unsafeAppend(" living animals that do not currently have an assigned vet.  Vet assignment is controlled by open cases, project assignment and housing.  This likely means the table governing which vets are assigned to the various locations/projects needs to be updated.</b><br>\n");
 
-            msg.append("<p>" + EmailLinks.link("Click here to view the list of animals without an assigned vet", getExecuteQueryUrl(c, "study", "demographics", "By Location", filter)) + "</p>\n");
-            msg.append("<p>" + EmailLinks.link("Click here to view or update the rules governing vet assignment", getExecuteQueryUrl(c, "onprc_ehr", "vet_assignment_summary", null)) + "</p>\n");
-            msg.append("<hr>\n");
+            msg.unsafeAppend("<p>").append(EmailLinks.link("Click here to view the list of animals without an assigned vet", getExecuteQueryUrl(c, "study", "demographics", "By Location", filter))).unsafeAppend("</p>\n");
+            msg.unsafeAppend("<p>").append(EmailLinks.link("Click here to view or update the rules governing vet assignment", getExecuteQueryUrl(c, "onprc_ehr", "vet_assignment_summary", null))).unsafeAppend("</p>\n");
+            msg.unsafeAppend("<hr>\n");
         }
     }
 }

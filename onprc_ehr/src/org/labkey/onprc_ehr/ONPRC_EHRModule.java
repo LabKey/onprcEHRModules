@@ -112,6 +112,7 @@ import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Set;
 
 public class ONPRC_EHRModule extends ExtendedSimpleModule
 {
@@ -800,6 +801,12 @@ public class ONPRC_EHRModule extends ExtendedSimpleModule
     public Collection<String> getSchemaNames()
     {
         return Arrays.asList(ONPRC_EHRSchema.SCHEMA_NAME);
+    }
+
+    @Override
+    public @NotNull Set<Class<?>> getIntegrationTests()
+    {
+        return Set.of(ColonyAlertsNotificationTestCase.class);
     }
 
     @Override
